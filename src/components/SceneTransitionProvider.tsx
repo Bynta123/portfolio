@@ -131,9 +131,14 @@ function AnimeSceneOverlay({
       cx: number;
       cy: number;
       fill: string;
+      centerClearance: number;
     }> = [];
 
     const palette = ["#e2e8f0", "#c4b5fd", "#5eead4", "#f9a8d4", "#ffffff"];
+    const midX = transition.vw / 2;
+    const midY = transition.vh / 2;
+    const clearRx = Math.min(265, transition.vw * 0.25);
+    const clearRy = Math.min(135, transition.vh * 0.19);
 
     for (let row = 0; row < GRID_ROWS; row++) {
       for (let col = 0; col < GRID_COLS; col++) {
@@ -141,7 +146,15 @@ function AnimeSceneOverlay({
         const cx = padX + (col / (GRID_COLS - 1)) * spanX;
         const cy = padY + (row / (GRID_ROWS - 1)) * spanY;
         const fill = palette[(row * 5 + col * 3) % palette.length];
-        points.push({ id: idx, cx, cy, fill });
+        // Smooth elliptical sanctuary around center typography so stars never overlap letters
+        const normDist = Math.hypot((cx - midX) / clearRx, (cy - midY) / clearRy);
+        const centerClearance =
+          normDist < 0.92
+            ? 0
+            : normDist < 1.35
+              ? (normDist - 0.92) / 0.43
+              : 1;
+        points.push({ id: idx, cx, cy, fill, centerClearance });
       }
     }
     return points;
@@ -233,18 +246,18 @@ function AnimeSceneOverlay({
           },
           "ENTER"
         )
-        // 3. Glowing starlight wavefront traveling along the iris edge
+        // 3. Glowing starlight wavefront locked to the exact expanding portal edge
         .add(
           ".anime-cover-halo",
           {
             r: [0, transition.coverMaxRadius],
             opacity: [
               { to: 0.95, duration: 220, ease: "outSine" },
-              { to: 0.55, duration: 480, ease: "inOutQuad" },
-              { to: 0, duration: 280, ease: "inQuad" },
+              { to: 0.65, duration: 480, ease: "inOutQuad" },
+              { to: 0, duration: 240, ease: "inQuad" },
             ],
-            strokeWidth: [3.4, 1.4, 0.3],
-            duration: 980,
+            strokeWidth: [3.2, 1.5, 0.4],
+            duration: 940,
             ease: "inOutQuint",
           },
           "ENTER"
@@ -264,11 +277,11 @@ function AnimeSceneOverlay({
           ".anime-grid-star",
           {
             r: [
-              { to: 2.8, duration: 360, ease: "outSine" },
-              { to: 1.25, duration: 500, ease: "inOutQuad" },
+              { to: 2.6, duration: 360, ease: "outSine" },
+              { to: 1.2, duration: 500, ease: "inOutQuad" },
             ],
             opacity: [
-              { to: 0.95, duration: 320, ease: "outSine" },
+              { to: 0.9, duration: 320, ease: "outSine" },
               { to: 0.28, duration: 520, ease: "inOutQuad" },
             ],
             translateX: [
@@ -308,22 +321,22 @@ function AnimeSceneOverlay({
           {
             opacity: [0, 1],
             scale: [0.9, 1],
-            rotate: [-26, 6],
-            duration: 1360,
+            rotate: [-24, 6],
+            duration: 1320,
             ease: "outCubic",
           },
-          "ENTER+=200"
+          "ENTER+=150"
         )
         // 7. Anime.js svg.createDrawable symmetrical stroke drawing
         .add(
           orbitDrawables,
           {
             draw: ["0.5 0.5", "0 1"],
-            duration: 900,
-            delay: stagger(72),
-            ease: "inOutQuint",
+            duration: 820,
+            delay: stagger(55),
+            ease: "outQuart",
           },
-          "ENTER+=220"
+          "ENTER+=170"
         )
         // 8. Monospace eyebrow fade-in + Anime.js glyph scramble resolve
         .add(
@@ -488,11 +501,11 @@ function AnimeSceneOverlay({
             r: [0, transition.revealMaxRadius],
             opacity: [
               { to: 0.92, duration: 200, ease: "outSine" },
-              { to: 0.52, duration: 420, ease: "inOutQuad" },
-              { to: 0, duration: 260, ease: "inQuad" },
+              { to: 0.58, duration: 420, ease: "inOutQuad" },
+              { to: 0, duration: 240, ease: "inQuad" },
             ],
             strokeWidth: [1.2, 2.6, 0.35],
-            duration: 880,
+            duration: 860,
             ease: "inOutQuint",
           },
           "EXIT+=140"
@@ -607,15 +620,16 @@ function AnimeSceneOverlay({
           {/* 13x7 Starlight Grid Staggered Radially from Clicked Header Tab */}
           <g>
             {gridStars.map((star) => (
-              <circle
-                key={star.id}
-                className="anime-grid-star"
-                cx={star.cx}
-                cy={star.cy}
-                r="0"
-                fill={star.fill}
-                opacity="0"
-              />
+              <g key={star.id} opacity={star.centerClearance}>
+                <circle
+                  className="anime-grid-star"
+                  cx={star.cx}
+                  cy={star.cy}
+                  r="0"
+                  fill={star.fill}
+                  opacity="0"
+                />
+              </g>
             ))}
           </g>
         </g>
