@@ -14,6 +14,7 @@ import { PROFILE } from "@/data/portfolio";
 import type { PortfolioAnalyticsState } from "@/hooks/usePortfolioAnalytics";
 import type { DiscordPresenceState } from "@/hooks/useDiscordPresence";
 import { useSceneTransition } from "./SceneTransitionProvider";
+import { RotatingCardStage } from "./RotatingCardStage";
 
 interface HeroStageProps {
   analytics: PortfolioAnalyticsState;
@@ -156,24 +157,13 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
             </div>
           </motion.div>
 
-          {/* Clean Centerpiece Portrait Floating Below the Swash Headline */}
+          {/* Tilted Auto-Rotating 3D Playing Card Cycling All 4 Portraits */}
           <motion.div
             style={{ y: portraitY, scale: portraitScale }}
             className="relative mt-4 sm:mt-5 flex items-center justify-center"
           >
-            <div className="pointer-events-none absolute -inset-4 rounded-[34px] border border-white/15 bg-white/[0.03] backdrop-blur-[2px]" />
-
-            <div className="group relative w-[195px] sm:w-[228px] md:w-[248px] aspect-[3/4] rounded-[26px] p-[2px] bg-gradient-to-b from-white/75 via-[#f5c2a8]/65 to-[#a78bfa]/70 shadow-[0_32px_90px_-16px_rgba(0,0,0,0.92),0_0_55px_-12px_rgba(255,200,175,0.35)]">
-              <div className="relative h-full w-full overflow-hidden rounded-[24px] bg-[#080b16]">
-                <Image
-                  src="/images/portrait-spotlight.webp"
-                  alt="Đỗ Tiến Đạt"
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 200px, 250px"
-                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
+            <div className="relative">
+              <RotatingCardStage />
 
               {/* Left Floating Discord Live Pill */}
               <motion.div
@@ -183,7 +173,7 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="hidden md:flex absolute -left-52 top-10 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+                className="hidden md:flex absolute -left-56 top-10 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
               >
                 <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dot}`} />
                 <div className="text-left">
@@ -208,7 +198,7 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="hidden md:flex absolute -right-48 bottom-12 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+                className="hidden md:flex absolute -right-52 bottom-12 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c6cff]/25 text-[#5eead4]">
                   <Eye className="h-4 w-4" />
