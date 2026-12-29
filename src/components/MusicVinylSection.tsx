@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowUpRight,
-  Disc3,
   ListMusic,
   Play,
 } from "lucide-react";
@@ -16,6 +15,8 @@ import {
   SPOTIFY_TOP_TRACKS,
 } from "@/data/portfolio";
 import type { LiveSpotifyTrack } from "@/hooks/useDiscordPresence";
+import { BidirectionalReveal } from "./ScrollMotionSystem";
+import { RichIcon } from "./RichIcon";
 
 interface MusicVinylSectionProps {
   liveSpotify: LiveSpotifyTrack | null;
@@ -30,9 +31,22 @@ function SpotifyLogo({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [selectedEmbed, setSelectedEmbed] = useState<
     { type: "playlist" } | { type: "track"; id: string; title: string }
   >({ type: "playlist" });
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 130,
+    damping: 26,
+    restDelta: 0.0005,
+  });
+  const studioY = useTransform(smoothScroll, [0, 1], [22, -22]);
+  const hobbiesY = useTransform(smoothScroll, [0, 1], [-18, 22]);
 
   const [spotifyProgress, setSpotifyProgress] = useState(0);
 
@@ -56,18 +70,17 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
   return (
     <section
       id="music"
+      ref={sectionRef}
       className="relative topo-dark pt-28 pb-24 sm:pt-32 sm:pb-32 px-4 sm:px-6 overflow-hidden"
     >
       <div className="pointer-events-none absolute top-16 left-1/4 h-[340px] w-[420px] rounded-full bg-[#1ED760]/10 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-12 right-1/4 h-[320px] w-[420px] rounded-full bg-[#7c6cff]/12 blur-[140px]" />
 
       <div className="mx-auto max-w-6xl relative z-10">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.6 }}
+        {/* Header — Bidirectional Focus Reveal */}
+        <BidirectionalReveal
+          direction="up"
+          distance={26}
           className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-5"
         >
           <div>
@@ -92,17 +105,19 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             </span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
-        </motion.div>
+        </BidirectionalReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
           {/* LEFT: SPOTIFY MUSIC STUDIO WITH REAL ALBUM ARTWORK */}
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 flex flex-col gap-5 rounded-[30px] border border-white/12 bg-gradient-to-br from-[#0e1623]/92 via-[#090e1c]/95 to-[#0b1322]/92 p-5 sm:p-7 backdrop-blur-2xl shadow-[0_28px_75px_-25px_rgba(0,0,0,0.85)]"
+            style={{ y: studioY }}
+            className="lg:col-span-7 will-change-transform"
           >
+            <BidirectionalReveal
+              direction="left"
+              distance={26}
+              className="flex h-full flex-col gap-5 rounded-[30px] border border-white/12 bg-gradient-to-br from-[#0e1623]/92 via-[#090e1c]/95 to-[#0b1322]/92 p-5 sm:p-7 backdrop-blur-2xl shadow-[0_28px_75px_-25px_rgba(0,0,0,0.85)]"
+            >
             {liveSpotify ? (
               <div className="relative overflow-hidden rounded-2xl border border-[#1ED760]/35 bg-gradient-to-r from-[#1ED760]/18 via-[#12261e]/80 to-[#0c1424]/90 p-4">
                 <div className="flex items-center gap-4">
@@ -158,8 +173,12 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1ED760]/15 text-[#1ED760] border border-[#1ED760]/30">
-                    <Disc3 className="h-5 w-5 animate-[spin_9s_linear_infinite]" />
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1ED760]/15 border border-[#1ED760]/30">
+                    <RichIcon
+                      name="disc"
+                      size={28}
+                      className="animate-[spin_9s_linear_infinite]"
+                    />
                   </span>
                   <div>
                     <p className="text-sm font-bold text-white">
@@ -322,17 +341,19 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
                 </div>
               </div>
             </div>
+            </BidirectionalReveal>
           </motion.div>
 
           {/* RIGHT: HOBBIES BENTO WITH REALISTIC 3D RENDERED ICONS */}
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-5 flex flex-col justify-between gap-4"
+            style={{ y: hobbiesY }}
+            className="lg:col-span-5 flex flex-col justify-between gap-4 will-change-transform"
           >
-            <div className="rounded-[24px] border border-white/10 bg-white/[0.03] px-5 py-4 backdrop-blur-xl">
+            <BidirectionalReveal
+              direction="right"
+              distance={24}
+              className="rounded-[24px] border border-white/10 bg-white/[0.03] px-5 py-4 backdrop-blur-xl"
+            >
               <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#2be6c8]">
                 Ngoài giờ code
               </p>
@@ -342,18 +363,22 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
               <p className="mt-1 text-xs text-slate-400">
                 Những điều giữ lửa sáng tạo và cân bằng nhịp sống hằng ngày.
               </p>
-            </div>
+            </BidirectionalReveal>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5 flex-1">
               {HOBBIES.map((hobby, idx) => (
                 <motion.div
                   key={hobby.label}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  initial={{ opacity: 0, y: 20, filter: "blur(5px)" }}
+                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{
+                    duration: 0.52,
+                    delay: idx * 0.07,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   whileHover={{ y: -4, scale: 1.015 }}
-                  className={`group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1020]/90 p-5 backdrop-blur-xl transition-all duration-300 ${hobby.borderHover}`}
+                  className={`cinema-sheen group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1020]/90 p-5 backdrop-blur-xl transition-all duration-300 ${hobby.borderHover}`}
                 >
                   <div
                     className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${hobby.gradient} opacity-45 group-hover:opacity-100 transition-opacity duration-500`}

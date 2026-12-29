@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Copy,
   Mail,
-  MessageSquare,
   Send,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
@@ -17,6 +16,8 @@ import type {
   GuestbookMood,
 } from "@/app/api/guestbook/route";
 import { useSceneTransition } from "./SceneTransitionProvider";
+import { BidirectionalReveal } from "./ScrollMotionSystem";
+import { RichIcon } from "./RichIcon";
 
 // Minimal editorial category tags (no cheesy system emojis!) — maps cleanly to existing Postgres enum
 const NOTE_TAGS: {
@@ -301,15 +302,9 @@ export function ContactGuestbookSection() {
       className="relative topo-dark pt-28 pb-24 sm:pt-32 sm:pb-32 px-4 sm:px-6 overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-14"
-        >
+        <BidirectionalReveal direction="up" distance={26} className="text-center mb-14">
           <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#2be6c8]">
-            <MessageSquare className="h-3.5 w-3.5" />
+            <RichIcon name="memo" size={18} />
             05 · Kết nối &amp; Sổ lưu bút
           </span>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold text-white">
@@ -319,21 +314,22 @@ export function ContactGuestbookSection() {
             Muốn trao đổi dự án, thực tập hoặc đơn giản là để lại một lời chào
             trên portfolio của mình? Kết nối ngay bên dưới nhé!
           </p>
-        </motion.div>
+        </BidirectionalReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Direct Email & Authentic Brand Social Cards */}
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6 }}
+          <BidirectionalReveal
+            direction="left"
+            distance={28}
             className="lg:col-span-5 space-y-6"
           >
-            <div className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
-              <h3 className="font-display text-xl font-bold text-white">
-                Gửi Email Trực Tiếp
-              </h3>
+            <div className="cinema-sheen rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <RichIcon name="envelope" size={26} />
+                <h3 className="font-display text-xl font-bold text-white">
+                  Gửi Email Trực Tiếp
+                </h3>
+              </div>
               <p className="mt-1.5 text-xs sm:text-sm text-slate-400">
                 Phản hồi nhanh nhất qua Gmail — sao chép hoặc mở ngay khung soạn
                 thư.
@@ -440,24 +436,25 @@ export function ContactGuestbookSection() {
                 </button>
               </div>
             </div>
-          </motion.div>
+          </BidirectionalReveal>
 
           {/* RIGHT: Clean Minimal Designer Guestbook (No Cheesy Emojis!) */}
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6 }}
+          <BidirectionalReveal
+            direction="right"
+            distance={28}
             className="lg:col-span-7 space-y-6"
           >
             <form
               onSubmit={handleSubmit}
-              className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 sm:p-7 backdrop-blur-xl space-y-4"
+              className="cinema-sheen rounded-[26px] border border-white/12 bg-white/[0.035] p-6 sm:p-7 backdrop-blur-xl space-y-4"
             >
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-white">
-                  Viết lời nhắn (Guestbook)
-                </h3>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <RichIcon name="memo" size={24} />
+                  <h3 className="font-display text-xl font-bold text-white">
+                    Viết lời nhắn (Guestbook)
+                  </h3>
+                </div>
                 <span className="font-mono text-[11px] text-[#2be6c8]">
                   Lưu trực tiếp lên Supabase
                 </span>
@@ -635,7 +632,7 @@ export function ContactGuestbookSection() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </BidirectionalReveal>
         </div>
       </div>
     </section>

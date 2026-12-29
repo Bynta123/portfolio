@@ -11,11 +11,8 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Code2,
   ExternalLink,
-  FolderGit2,
   Github,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -23,6 +20,15 @@ import {
   SKILL_GROUPS,
   type ProjectItem,
 } from "@/data/portfolio";
+import { BidirectionalReveal } from "./ScrollMotionSystem";
+import {
+  AnimeJsBrandIcon,
+  Css3BrandIcon,
+  ReactBrandIcon,
+  RichIcon,
+  WebGLBrandIcon,
+  type RichIconName,
+} from "./RichIcon";
 
 interface PortfolioShowcaseSectionProps {
   activeTab: "projects" | "skills";
@@ -32,10 +38,10 @@ interface PortfolioShowcaseSectionProps {
 const TABS: {
   id: "projects" | "skills";
   label: string;
-  icon: typeof FolderGit2;
+  icon: RichIconName;
 }[] = [
-  { id: "projects", label: "Dự án", icon: FolderGit2 },
-  { id: "skills", label: "Kỹ năng & Stack", icon: Code2 },
+  { id: "projects", label: "Dự án", icon: "folder" },
+  { id: "skills", label: "Kỹ năng & Stack", icon: "laptop" },
 ];
 
 export function PortfolioShowcaseSection({
@@ -89,8 +95,9 @@ export function PortfolioShowcaseSection({
       {/* Crisp Architectural Editorial Light Zone */}
       <section className="relative topo-light text-slate-900 pt-24 pb-16 sm:pt-28 sm:pb-24 px-4 sm:px-6 overflow-hidden">
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col items-center text-center mb-12">
-            <span className="font-mono text-xs uppercase tracking-[0.26em] text-[#5b52ff] font-semibold">
+          <BidirectionalReveal direction="up" distance={26} className="flex flex-col items-center text-center mb-12">
+            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#5b52ff] font-semibold">
+              <RichIcon name="rocket" size={18} />
               02 · Sản phẩm &amp; Năng lực
             </span>
             <h2 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950">
@@ -102,10 +109,9 @@ export function PortfolioShowcaseSection({
               nghệ mình thường xuyên sử dụng.
             </p>
 
-            {/* Clean 2-Tab Switcher (Redundant 7-Day Stats Tab Removed) */}
+            {/* Clean 2-Tab Switcher with Crisp 3D Icons */}
             <div className="mt-8 inline-flex flex-wrap justify-center gap-1.5 rounded-2xl bg-white/90 p-1.5 shadow-[0_12px_35px_-12px_rgba(15,23,42,0.14)] border border-slate-900/10 backdrop-blur-xl">
               {TABS.map((tab) => {
-                const Icon = tab.icon;
                 const active = activeTab === tab.id;
                 return (
                   <button
@@ -129,13 +135,13 @@ export function PortfolioShowcaseSection({
                         className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#2563eb] via-[#5b52ff] to-[#0ea5e9] shadow-[0_8px_22px_-6px_rgba(37,99,235,0.65)]"
                       />
                     )}
-                    <Icon className="relative z-10 h-4 w-4" />
+                    <RichIcon name={tab.icon} size={18} className="relative z-10" />
                     <span className="relative z-10">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </BidirectionalReveal>
 
           <AnimatePresence mode="wait">
             {activeTab === "projects" && (
@@ -171,11 +177,15 @@ export function PortfolioShowcaseSection({
                   {PROJECTS.map((project, idx) => (
                     <motion.article
                       key={project.id}
-                      initial={{ opacity: 0, y: 24 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.5, delay: idx * 0.06 }}
-                      className="group snap-start shrink-0 w-[86vw] sm:w-[360px] md:w-[375px] rounded-[24px] bg-white border border-slate-900/10 overflow-hidden shadow-[0_18px_45px_-20px_rgba(15,23,42,0.18)] transition-all duration-400 hover:-translate-y-2 hover:shadow-[0_28px_60px_-20px_rgba(91,82,255,0.28)]"
+                      initial={{ opacity: 0, y: 28, filter: "blur(5px)" }}
+                      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      viewport={{ once: false, amount: 0.18 }}
+                      transition={{
+                        duration: 0.58,
+                        delay: Math.min(idx, 3) * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="cinema-sheen group snap-start shrink-0 w-[86vw] sm:w-[360px] md:w-[375px] rounded-[24px] bg-white border border-slate-900/10 overflow-hidden shadow-[0_18px_45px_-20px_rgba(15,23,42,0.18)] transition-all duration-400 hover:-translate-y-2 hover:shadow-[0_28px_60px_-20px_rgba(91,82,255,0.28)]"
                     >
                       <div
                         className="relative aspect-[2/1] w-full overflow-hidden"
@@ -277,10 +287,12 @@ export function PortfolioShowcaseSection({
                 className="space-y-8"
               >
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {SKILL_GROUPS.map((group) => (
-                    <div
+                  {SKILL_GROUPS.map((group, gIdx) => (
+                    <BidirectionalReveal
                       key={group.label}
-                      className="rounded-[24px] bg-white border border-slate-900/10 p-6 shadow-[0_15px_40px_-20px_rgba(15,23,42,0.14)]"
+                      direction="up"
+                      delay={gIdx * 0.08}
+                      className="cinema-sheen rounded-[24px] bg-white border border-slate-900/10 p-6 shadow-[0_15px_40px_-20px_rgba(15,23,42,0.14)]"
                     >
                       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b52ff] mb-4">
                         {group.label}
@@ -292,14 +304,15 @@ export function PortfolioShowcaseSection({
                             className="group/chip inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2 text-xs font-bold text-slate-800 transition-all duration-300 hover:-translate-y-1 hover:border-[#5b52ff] hover:bg-white hover:shadow-md"
                           >
                             {skill.customIcon === "react" ? (
-                              <span
-                                className="h-2.5 w-2.5 rounded-full"
-                                style={{ backgroundColor: skill.color }}
-                              />
+                              <ReactBrandIcon className="h-4 w-4 shrink-0" />
                             ) : skill.customIcon === "ai" ? (
-                              <Sparkles className="h-4 w-4 text-[#7c6cff]" />
+                              <RichIcon name="wand" size={16} />
                             ) : skill.customIcon === "css" ? (
-                              <span className="h-2.5 w-2.5 rounded-full bg-[#2965F1]" />
+                              <Css3BrandIcon className="h-4 w-4 shrink-0" />
+                            ) : skill.customIcon === "animejs" ? (
+                              <AnimeJsBrandIcon className="h-4 w-4 shrink-0" />
+                            ) : skill.customIcon === "webgl" ? (
+                              <WebGLBrandIcon className="h-4 w-4 shrink-0" />
                             ) : (
                               /* eslint-disable-next-line @next/next/no-img-element */
                               <img
@@ -317,7 +330,7 @@ export function PortfolioShowcaseSection({
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </BidirectionalReveal>
                   ))}
                 </div>
 

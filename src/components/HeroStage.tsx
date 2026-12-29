@@ -2,19 +2,14 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
-import {
-  ArrowDown,
-  BarChart3,
-  Eye,
-  Radio,
-  Users,
-} from "lucide-react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { ArrowDown } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import type { PortfolioAnalyticsState } from "@/hooks/usePortfolioAnalytics";
 import type { DiscordPresenceState } from "@/hooks/useDiscordPresence";
 import { useSceneTransition } from "./SceneTransitionProvider";
 import { RotatingCardStage } from "./RotatingCardStage";
+import { RichIcon } from "./RichIcon";
 
 interface HeroStageProps {
   analytics: PortfolioAnalyticsState;
@@ -40,13 +35,24 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
     offset: ["start start", "end start"],
   });
 
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.18]);
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, 50]);
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -85]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.08]);
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -45]);
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
-  const hudOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.0005,
+  });
+
+  const bgScale = useTransform(smoothScroll, [0, 1], [1.02, 1.2]);
+  const bgY = useTransform(smoothScroll, [0, 1], [0, 58]);
+  const titleY = useTransform(smoothScroll, [0, 1], [0, -96]);
+  const titleScale = useTransform(smoothScroll, [0, 0.85], [1, 0.92]);
+  const titleOpacity = useTransform(smoothScroll, [0, 0.72], [1, 0.06]);
+  const portraitY = useTransform(smoothScroll, [0, 1], [0, -52]);
+  const portraitScale = useTransform(smoothScroll, [0, 1], [1, 1.07]);
+  const leftPillX = useTransform(smoothScroll, [0, 0.7], [0, -68]);
+  const rightPillX = useTransform(smoothScroll, [0, 0.7], [0, 68]);
+  const pillsOpacity = useTransform(smoothScroll, [0, 0.58], [1, 0]);
+  const hudY = useTransform(smoothScroll, [0, 0.55], [0, 34]);
+  const hudOpacity = useTransform(smoothScroll, [0, 0.52], [1, 0]);
 
   const maxDaily = Math.max(1, ...analytics.daily.map((d) => d.count));
   const statusInfo = STATUS_STYLE[discord.status];
@@ -126,8 +132,8 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
         {/* Layer 2: Luxury Marlino-Inspired Swash Serif "Portfolio" Typography + Clean Portrait */}
         <div className="relative z-20 mx-auto my-auto flex w-full max-w-5xl flex-col items-center justify-center px-4 text-center">
           <motion.div
-            style={{ y: titleY, opacity: titleOpacity }}
-            className="w-full max-w-3xl flex flex-col items-center select-none"
+            style={{ y: titleY, scale: titleScale, opacity: titleOpacity }}
+            className="w-full max-w-3xl flex flex-col items-center select-none will-change-transform"
           >
             {/* Editorial Luxury Top Hairline Framing (Marlino Poster Style) */}
             <div className="w-full flex items-center justify-between gap-4 px-2 sm:px-6 mb-2 text-[11px] sm:text-xs font-medium tracking-[0.14em] text-white/85">
@@ -165,52 +171,62 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
             <div className="relative">
               <RotatingCardStage />
 
-              {/* Left Floating Discord Live Pill */}
+              {/* Left Floating Discord Live Pill — Glides Out on Scroll Down, Returns on Scroll Up */}
               <motion.div
-                animate={{ y: [0, -7, 0] }}
-                transition={{
-                  duration: 4.2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="hidden md:flex absolute -left-56 top-10 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+                style={{ x: leftPillX, opacity: pillsOpacity }}
+                className="hidden md:block absolute -left-56 top-10 will-change-transform"
               >
-                <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dot}`} />
-                <div className="text-left">
-                  <p className="text-xs font-bold text-white leading-none">
-                    {statusInfo.label}
-                  </p>
-                  <p className="mt-1 font-mono text-[10.5px] text-slate-300 max-w-[155px] truncate">
-                    {discord.spotify
-                      ? `♫ ${discord.spotify.song}`
-                      : discord.activity
-                        ? `${discord.activity.prefix} ${discord.activity.name}`
-                        : "Bến Tre · VN"}
-                  </p>
-                </div>
+                <motion.div
+                  animate={{ y: [0, -7, 0] }}
+                  transition={{
+                    duration: 4.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="flex items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+                >
+                  <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dot}`} />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-white leading-none">
+                      {statusInfo.label}
+                    </p>
+                    <p className="mt-1 font-mono text-[10.5px] text-slate-300 max-w-[155px] truncate">
+                      {discord.spotify
+                        ? `♫ ${discord.spotify.song}`
+                        : discord.activity
+                          ? `${discord.activity.prefix} ${discord.activity.name}`
+                          : "Bến Tre · VN"}
+                    </p>
+                  </div>
+                </motion.div>
               </motion.div>
 
-              {/* Right Floating 7-Day Visitor Pill */}
+              {/* Right Floating 7-Day Visitor Pill — Glides Out on Scroll Down, Returns on Scroll Up */}
               <motion.div
-                animate={{ y: [0, 7, 0] }}
-                transition={{
-                  duration: 4.8,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="hidden md:flex absolute -right-52 bottom-12 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+                style={{ x: rightPillX, opacity: pillsOpacity }}
+                className="hidden md:block absolute -right-52 bottom-12 will-change-transform"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c6cff]/25 text-[#5eead4]">
-                  <Eye className="h-4 w-4" />
-                </span>
-                <div className="text-left">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    7 ngày qua
-                  </p>
-                  <p className="font-display text-sm font-bold text-white tabular-nums">
-                    {analytics.visitors7d.toLocaleString("vi-VN")} lượt khách
-                  </p>
-                </div>
+                <motion.div
+                  animate={{ y: [0, 7, 0] }}
+                  transition={{
+                    duration: 4.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="flex items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7c6cff]/20 border border-white/10">
+                    <RichIcon name="eyes" size={22} />
+                  </span>
+                  <div className="text-left">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      7 ngày qua
+                    </p>
+                    <p className="font-display text-sm font-bold text-white tabular-nums">
+                      {analytics.visitors7d.toLocaleString("vi-VN")} lượt khách
+                    </p>
+                  </div>
+                </motion.div>
               </motion.div>
             </div>
           </motion.div>
@@ -221,15 +237,15 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
 
         {/* Bottom Live Telemetry Dock */}
         <motion.div
-          style={{ opacity: hudOpacity }}
-          className="relative z-30 mx-auto w-full max-w-5xl px-4 pb-5"
+          style={{ opacity: hudOpacity, y: hudY }}
+          className="relative z-30 mx-auto w-full max-w-5xl px-4 pb-5 will-change-transform"
         >
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 rounded-3xl border border-white/15 bg-[#080c1c]/78 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.88)]">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-6">
               {/* Live Viewers */}
               <div className="flex items-center gap-2.5">
-                <span className="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/25">
-                  <Radio className="h-4 w-4" />
+                <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/25">
+                  <RichIcon name="signal" size={24} />
                   <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -254,8 +270,8 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
 
               {/* 7-Day Visitors */}
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#7c6cff]/15 text-[#a79bff] border border-[#7c6cff]/30">
-                  <Users className="h-4 w-4" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#7c6cff]/15 border border-[#7c6cff]/30">
+                  <RichIcon name="globe" size={24} />
                 </span>
                 <div>
                   <div className="font-display text-lg font-extrabold text-white tabular-nums leading-none">
@@ -293,7 +309,7 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                       </div>
                     );
                   })}
-                  <BarChart3 className="ml-1 h-3.5 w-3.5 text-slate-500" />
+                  <RichIcon name="barchart" size={18} className="ml-1" />
                 </div>
               )}
             </div>

@@ -6,16 +6,18 @@ import {
   AnimatePresence,
   motion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import {
-  Camera,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   X,
 } from "lucide-react";
 import { PORTRAITS } from "@/data/portfolio";
+import { BidirectionalReveal } from "./ScrollMotionSystem";
+import { RichIcon } from "./RichIcon";
 
 export function PolaroidGallerySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -27,9 +29,16 @@ export function PolaroidGallerySection() {
     offset: ["start end", "end start"],
   });
 
-  // Gentle scroll parallax kept strictly on the outer wrapper (never conflicts with inner hover transform!)
-  const leftDrift = useTransform(scrollYProgress, [0, 1], [36, -36]);
-  const rightDrift = useTransform(scrollYProgress, [0, 1], [-30, 32]);
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 130,
+    damping: 26,
+    restDelta: 0.0005,
+  });
+
+  // Bidirectional scroll parallax + soft optical breath on the outer track (never conflicts with inner hover!)
+  const leftDrift = useTransform(smoothScroll, [0, 1], [46, -46]);
+  const rightDrift = useTransform(smoothScroll, [0, 1], [-38, 42]);
+  const photoBreath = useTransform(smoothScroll, [0, 0.5, 1], [0.95, 1.02, 0.95]);
 
   const navigateLightbox = (delta: number) => {
     setLightboxIdx((curr) => {
@@ -45,15 +54,9 @@ export function PolaroidGallerySection() {
       className="relative topo-light text-slate-900 pt-10 pb-28 sm:pb-36 px-4 sm:px-6 overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
+        <BidirectionalReveal direction="up" distance={26} className="text-center mb-16">
           <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#5b52ff] font-semibold">
-            <Camera className="h-3.5 w-3.5" />
+            <RichIcon name="camera" size={20} />
             03 · Khoảnh khắc cá nhân
           </span>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950">
@@ -62,7 +65,7 @@ export function PolaroidGallerySection() {
           <p className="mt-3 max-w-lg mx-auto text-sm sm:text-base text-slate-600">
             Nhấn vào từng tấm ảnh để phóng to toàn màn hình.
           </p>
-        </motion.div>
+        </BidirectionalReveal>
 
         {/* Stationary-Hitbox Outer Wrapper + Smooth Inner Polaroid Visual (Zero Hover Jitter!) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 items-center">
@@ -74,6 +77,7 @@ export function PolaroidGallerySection() {
                 key={photo.id}
                 style={{
                   y: isEven ? leftDrift : rightDrift,
+                  scale: photoBreath,
                   zIndex: isHovered ? 30 : 10 + idx,
                 }}
                 onMouseEnter={() => setHoveredIdx(idx)}

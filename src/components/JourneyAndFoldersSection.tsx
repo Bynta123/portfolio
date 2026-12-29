@@ -1,8 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Briefcase, GraduationCap, MoreHorizontal } from "lucide-react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { MoreHorizontal } from "lucide-react";
 import {
   EDUCATION_TIMELINE,
   EXPERIENCE_TIMELINE,
@@ -10,6 +11,8 @@ import {
   PROJECTS,
 } from "@/data/portfolio";
 import { useSceneTransition } from "./SceneTransitionProvider";
+import { BidirectionalReveal } from "./ScrollMotionSystem";
+import { RichIcon } from "./RichIcon";
 
 interface JourneyAndFoldersSectionProps {
   onSelectPortfolioTab: (tab: "projects" | "skills") => void;
@@ -19,6 +22,18 @@ export function JourneyAndFoldersSection({
   onSelectPortfolioTab,
 }: JourneyAndFoldersSectionProps) {
   const { navigateToSection } = useSceneTransition();
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+
+  // Bidirectional scroll-scrubbed glowing laser spine (draws down on scroll down, retracts on scroll up!)
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 78%", "end 62%"],
+  });
+  const spineProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   const openFolder = (
     targetSection: string,
@@ -36,18 +51,15 @@ export function JourneyAndFoldersSection({
     >
       <div className="mx-auto max-w-6xl">
         {/* Split Education & Experience Timelines */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
+        <div
+          ref={timelineRef}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12"
+        >
           {/* Left: Education */}
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.55 }}
-              className="flex items-center gap-3 mb-7"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#7c6cff]/15 border border-[#7c6cff]/30 text-[#a79bff]">
-                <GraduationCap className="h-5 w-5" />
+            <BidirectionalReveal direction="left" distance={22} className="flex items-center gap-3 mb-7">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#7c6cff]/15 border border-[#7c6cff]/30 shadow-[0_8px_20px_-6px_rgba(124,108,255,0.45)]">
+                <RichIcon name="graduation" size={28} />
               </span>
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#2be6c8]">
@@ -57,20 +69,23 @@ export function JourneyAndFoldersSection({
                   Học vấn &amp; Nền tảng
                 </h3>
               </div>
-            </motion.div>
+            </BidirectionalReveal>
 
-            <div className="relative space-y-4 pl-5 before:absolute before:left-[15px] before:top-4 before:bottom-4 before:w-px before:bg-gradient-to-b before:from-[#7c6cff]/70 before:via-[#2be6c8]/40 before:to-transparent">
+            <div className="relative space-y-4 pl-5">
+              {/* Background static track */}
+              <div className="pointer-events-none absolute left-[15px] top-4 bottom-4 w-[2px] rounded-full bg-white/8" />
+              {/* Scroll-scrubbed live glowing violet-cyan beam */}
+              <motion.div
+                style={{ scaleY: spineProgress }}
+                className="pointer-events-none absolute left-[15px] top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#7c6cff] via-[#2be6c8] to-[#fde68a] shadow-[0_0_12px_rgba(43,230,200,0.75)]"
+              />
+
               {EDUCATION_TIMELINE.map((item, idx) => (
-                <motion.div
+                <BidirectionalReveal
                   key={item.index}
-                  initial={{ opacity: 0, x: -24 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: idx * 0.1,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  direction="left"
+                  distance={26}
+                  delay={idx * 0.08}
                   className="group relative pl-6"
                 >
                   <span
@@ -84,7 +99,7 @@ export function JourneyAndFoldersSection({
                     {idx + 1}
                   </span>
 
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/[0.06] hover:-translate-y-0.5">
+                  <div className="cinema-sheen rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/[0.06] hover:-translate-y-0.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-sm text-white">
                         {item.org}
@@ -106,22 +121,16 @@ export function JourneyAndFoldersSection({
                       </span>
                     </div>
                   </div>
-                </motion.div>
+                </BidirectionalReveal>
               ))}
             </div>
           </div>
 
           {/* Right: Experience & Milestones */}
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.55 }}
-              className="flex items-center gap-3 mb-7"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#2be6c8]/15 border border-[#2be6c8]/30 text-[#2be6c8]">
-                <Briefcase className="h-5 w-5" />
+            <BidirectionalReveal direction="right" distance={22} className="flex items-center gap-3 mb-7">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2be6c8]/15 border border-[#2be6c8]/30 shadow-[0_8px_20px_-6px_rgba(43,230,200,0.4)]">
+                <RichIcon name="briefcase" size={28} />
               </span>
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#a79bff]">
@@ -131,20 +140,21 @@ export function JourneyAndFoldersSection({
                   Kinh nghiệm &amp; Sản phẩm
                 </h3>
               </div>
-            </motion.div>
+            </BidirectionalReveal>
 
-            <div className="relative space-y-4 pl-5 before:absolute before:left-[15px] before:top-4 before:bottom-4 before:w-px before:bg-gradient-to-b before:from-[#2be6c8]/70 before:via-[#7c6cff]/40 before:to-transparent">
+            <div className="relative space-y-4 pl-5">
+              <div className="pointer-events-none absolute left-[15px] top-4 bottom-4 w-[2px] rounded-full bg-white/8" />
+              <motion.div
+                style={{ scaleY: spineProgress }}
+                className="pointer-events-none absolute left-[15px] top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#2be6c8] via-[#7c6cff] to-[#fb923c] shadow-[0_0_12px_rgba(124,108,255,0.75)]"
+              />
+
               {EXPERIENCE_TIMELINE.map((item, idx) => (
-                <motion.div
+                <BidirectionalReveal
                   key={item.index}
-                  initial={{ opacity: 0, x: 24 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: idx * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  direction="right"
+                  distance={26}
+                  delay={idx * 0.08}
                   className="group relative pl-6"
                 >
                   <span
@@ -158,7 +168,7 @@ export function JourneyAndFoldersSection({
                     {idx + 1}
                   </span>
 
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/[0.06] hover:-translate-y-0.5">
+                  <div className="cinema-sheen rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:border-white/25 hover:bg-white/[0.06] hover:-translate-y-0.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-sm text-white">
                         {item.org}
@@ -180,7 +190,7 @@ export function JourneyAndFoldersSection({
                       </span>
                     </div>
                   </div>
-                </motion.div>
+                </BidirectionalReveal>
               ))}
             </div>
           </div>
@@ -198,10 +208,10 @@ export function JourneyAndFoldersSection({
             {/* Folder 1: 6 GitHub Projects */}
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55 }}
+              initial={{ opacity: 0, y: 28, filter: "blur(5px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: false, amount: 0.22 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => openFolder("portfolio", "PROJECTS", "projects")}
               className="group relative mx-auto w-full max-w-[240px] pt-12 text-left cursor-pointer perspective-1000"
             >
@@ -263,10 +273,10 @@ export function JourneyAndFoldersSection({
             {/* Folder 2: 4 Personal Portraits */}
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
+              initial={{ opacity: 0, y: 28, filter: "blur(5px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: false, amount: 0.22 }}
+              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => openFolder("gallery", "PHOTO STORY")}
               className="group relative mx-auto w-full max-w-[240px] pt-12 text-left cursor-pointer perspective-1000"
             >
@@ -320,10 +330,10 @@ export function JourneyAndFoldersSection({
             {/* Folder 3: Tech Stack */}
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55, delay: 0.2 }}
+              initial={{ opacity: 0, y: 28, filter: "blur(5px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: false, amount: 0.22 }}
+              transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => openFolder("portfolio", "TECH STACK", "skills")}
               className="group relative mx-auto w-full max-w-[240px] pt-12 text-left cursor-pointer perspective-1000"
             >

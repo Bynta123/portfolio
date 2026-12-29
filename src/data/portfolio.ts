@@ -40,7 +40,7 @@ export interface SkillGroup {
     name: string;
     color: string;
     iconSlug?: string;
-    customIcon?: "react" | "css" | "ai";
+    customIcon?: "react" | "css" | "ai" | "animejs" | "webgl";
   }[];
 }
 
@@ -351,6 +351,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
     label: "Chuyển động & Phong cách làm việc",
     items: [
       { name: "Framer Motion", color: "#FF5D8F", iconSlug: "framer" },
+      { name: "Anime.js v5", color: "#FF4B4B", customIcon: "animejs" },
+      { name: "WebGL GLSL", color: "#F97316", customIcon: "webgl" },
       { name: "GSAP Motion", color: "#88CE02", iconSlug: "greensock" },
       { name: "AI Vibe Code", color: "#7c6cff", customIcon: "ai" },
     ],

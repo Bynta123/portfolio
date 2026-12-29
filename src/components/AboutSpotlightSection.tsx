@@ -2,22 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpRight,
-  Copy,
-  GraduationCap,
-  MapPin,
-  Radio,
-  Sparkles,
-  TrendingUp,
-  User,
-  Users,
-} from "lucide-react";
+  AnimatePresence,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowUpRight, Copy } from "lucide-react";
 import { PORTRAITS, PROFILE } from "@/data/portfolio";
 import type { PortfolioAnalyticsState } from "@/hooks/usePortfolioAnalytics";
 import type { DiscordPresenceState } from "@/hooks/useDiscordPresence";
 import { useSceneTransition } from "./SceneTransitionProvider";
+import { BidirectionalReveal } from "./ScrollMotionSystem";
+import { RichIcon } from "./RichIcon";
 
 interface AboutSpotlightSectionProps {
   analytics: PortfolioAnalyticsState;
@@ -44,6 +42,20 @@ export function AboutSpotlightSection({
   const [spotPos, setSpotPos] = useState({ x: 50, y: 42 });
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Bidirectional scroll-linked counter-parallax across the 3 columns
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 130,
+    damping: 26,
+    restDelta: 0.0005,
+  });
+  const sideColY = useTransform(smoothScroll, [0, 1], [24, -24]);
+  const centerColY = useTransform(smoothScroll, [0, 1], [-28, 28]);
 
   useEffect(() => {
     const t = window.setInterval(() => {
@@ -99,37 +111,30 @@ export function AboutSpotlightSection({
   return (
     <section
       id="about"
+      ref={sectionRef}
       className="relative topo-dark py-24 sm:py-32 px-4 sm:px-6 overflow-hidden"
     >
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[320px] w-[720px] rounded-full bg-[#7c6cff]/10 blur-[130px]" />
 
       <div className="mx-auto max-w-6xl">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 36 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center mb-14 sm:mb-18"
-        >
+        {/* Section Header — Bidirectional Focus Reveal */}
+        <BidirectionalReveal direction="up" distance={34} className="text-center mb-14 sm:mb-18">
           <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.28em] text-[#2be6c8]">
-            <Sparkles className="h-3.5 w-3.5" />
+            <RichIcon name="sparkles" size={18} />
             01 · Giới thiệu về tôi
           </span>
           <h2 className="mt-3 font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white">
             About Me
           </h2>
-        </motion.div>
+        </BidirectionalReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* LEFT COLUMN: Identity, Role Kinetic Swap & CTA */}
           <motion.div
-            initial={{ opacity: 0, x: -32 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 space-y-5 order-2 lg:order-1"
+            style={{ y: sideColY }}
+            className="lg:col-span-4 order-2 lg:order-1 will-change-transform"
           >
+            <BidirectionalReveal direction="left" distance={32} className="space-y-5">
             <div>
               <p className="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#7c6cff] via-[#60a5fa] to-[#2be6c8] bg-clip-text text-transparent">
                 Hi, I&apos;m
@@ -158,15 +163,15 @@ export function AboutSpotlightSection({
 
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
-                <GraduationCap className="h-3.5 w-3.5 text-[#7c6cff]" />
+                <RichIcon name="graduation" size={16} />
                 Sinh viên năm cuối · NTTU
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
-                <MapPin className="h-3.5 w-3.5 text-[#2be6c8]" />
+                <RichIcon name="pin" size={16} />
                 {PROFILE.location}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
-                <User className="h-3.5 w-3.5 text-[#ff5d8f]" />
+                <RichIcon name="laptop" size={16} />
                 {PROFILE.gender} · {PROFILE.birthYear}
               </span>
             </div>
@@ -196,16 +201,15 @@ export function AboutSpotlightSection({
                 Bộ Ảnh Giới Thiệu
               </button>
             </div>
+            </BidirectionalReveal>
           </motion.div>
 
           {/* CENTER COLUMN: Clean Unobstructed Interactive Dual-Layer Spotlight Portrait */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 24 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 flex flex-col items-center order-1 lg:order-2 perspective-1000"
+            style={{ y: centerColY }}
+            className="lg:col-span-4 order-1 lg:order-2 perspective-1000 will-change-transform"
           >
+            <BidirectionalReveal direction="scale" className="flex flex-col items-center">
             <div
               ref={cardRef}
               onPointerMove={handlePointerMove}
@@ -303,25 +307,24 @@ export function AboutSpotlightSection({
                 );
               })}
             </div>
+            </BidirectionalReveal>
           </motion.div>
 
           {/* RIGHT COLUMN: Bio + Live Visitors & 7-Day Chart + Live Discord Card */}
           <motion.div
-            initial={{ opacity: 0, x: 32 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 space-y-4 order-3"
+            style={{ y: sideColY }}
+            className="lg:col-span-4 order-3 will-change-transform"
           >
+            <BidirectionalReveal direction="right" distance={32} className="space-y-4">
             <p className="text-sm sm:text-[15px] leading-relaxed text-slate-300">
               {PROFILE.bio}
             </p>
 
             {/* LIVE VISITOR & 7-DAY ANALYTICS BENTO CARD */}
-            <div className="rounded-2xl border border-white/12 bg-gradient-to-br from-[#0e1429]/90 via-[#0a0f1f]/90 to-[#0d1424]/90 p-4 backdrop-blur-xl shadow-xl">
+            <div className="cinema-sheen rounded-2xl border border-white/12 bg-gradient-to-br from-[#0e1429]/90 via-[#0a0f1f]/90 to-[#0d1424]/90 p-4 backdrop-blur-xl shadow-xl">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#2be6c8]">
-                  <TrendingUp className="h-3.5 w-3.5" />
+                  <RichIcon name="chart" size={18} />
                   <span>Thống kê tham quan</span>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
@@ -333,7 +336,7 @@ export function AboutSpotlightSection({
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-white/[0.04] border border-white/8 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                    <Radio className="h-3.5 w-3.5 text-emerald-400" />
+                    <RichIcon name="signal" size={16} />
                     <span>Đang xem</span>
                   </div>
                   <div className="mt-1 font-display text-2xl font-extrabold text-white tabular-nums">
@@ -346,7 +349,7 @@ export function AboutSpotlightSection({
 
                 <div className="rounded-xl bg-white/[0.04] border border-white/8 p-3">
                   <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                    <Users className="h-3.5 w-3.5 text-[#a79bff]" />
+                    <RichIcon name="eyes" size={16} />
                     <span>7 ngày qua</span>
                   </div>
                   <div className="mt-1 font-display text-2xl font-extrabold text-white tabular-nums">
@@ -384,7 +387,7 @@ export function AboutSpotlightSection({
                             <motion.div
                               initial={{ height: 0 }}
                               whileInView={{ height: `${ratio}%` }}
-                              viewport={{ once: true }}
+                              viewport={{ once: false, amount: 0.25 }}
                               transition={{
                                 duration: 0.6,
                                 delay: i * 0.05,
@@ -509,6 +512,7 @@ export function AboutSpotlightSection({
                 </div>
               )}
             </div>
+            </BidirectionalReveal>
           </motion.div>
         </div>
       </div>

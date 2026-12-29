@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePortfolioAnalytics } from "@/hooks/usePortfolioAnalytics";
 import { useDiscordPresence } from "@/hooks/useDiscordPresence";
 import { SceneTransitionProvider } from "./SceneTransitionProvider";
+import { GlobalScrollTelemetry } from "./ScrollMotionSystem";
 import { CinematicPreloader } from "./CinematicPreloader";
 import { StarfieldBackground } from "./StarfieldBackground";
 import { FloatingNavbar } from "./FloatingNavbar";
@@ -25,6 +26,7 @@ export function PortfolioExperience() {
 
   return (
     <SceneTransitionProvider>
+      <GlobalScrollTelemetry />
       <CinematicPreloader />
       <StarfieldBackground />
       <FloatingNavbar liveViewers={analytics.liveViewers} />
