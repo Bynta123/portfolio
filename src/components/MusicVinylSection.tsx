@@ -1,17 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
-  BookOpen,
   Disc3,
-  Film,
-  Headphones,
   ListMusic,
   Play,
-  Sparkles,
-  Volleyball,
 } from "lucide-react";
 import {
   HOBBIES,
@@ -25,13 +21,6 @@ interface MusicVinylSectionProps {
   liveSpotify: LiveSpotifyTrack | null;
 }
 
-const HOBBY_ICONS = {
-  volleyball: Volleyball,
-  film: Film,
-  book: BookOpen,
-  music: Headphones,
-};
-
 function SpotifyLogo({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -41,7 +30,6 @@ function SpotifyLogo({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
-  // "playlist" embeds Tiến Đạt's full 133-track "chill chill" Spotify playlist; or a specific track ID from his top tracks!
   const [selectedEmbed, setSelectedEmbed] = useState<
     { type: "playlist" } | { type: "track"; id: string; title: string }
   >({ type: "playlist" });
@@ -70,7 +58,6 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
       id="music"
       className="relative topo-dark pt-28 pb-24 sm:pt-32 sm:pb-32 px-4 sm:px-6 overflow-hidden"
     >
-      {/* Ambient Spotify Emerald & Cosmic Violet Aura */}
       <div className="pointer-events-none absolute top-16 left-1/4 h-[340px] w-[420px] rounded-full bg-[#1ED760]/10 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-12 right-1/4 h-[320px] w-[420px] rounded-full bg-[#7c6cff]/12 blur-[140px]" />
 
@@ -100,14 +87,15 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             className="group inline-flex items-center gap-2.5 self-start md:self-auto rounded-full border border-[#1ED760]/35 bg-[#1ED760]/12 px-5 py-2.5 text-xs font-bold text-[#1ED760] backdrop-blur-xl transition-all hover:bg-[#1ED760] hover:text-[#041208] hover:scale-105"
           >
             <SpotifyLogo className="h-4 w-4" />
-            <span>Mở Playlist &quot;{PROFILE.spotifyPlaylistName}&quot; (133 bài)</span>
+            <span>
+              Mở Playlist &quot;{PROFILE.spotifyPlaylistName}&quot; (133 bài)
+            </span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </motion.div>
 
-        {/* Main Bento Grid: Spotify Music Studio (Left 7) + Modern Hobbies Grid (Right 5) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-          {/* LEFT: SPOTIFY MUSIC STUDIO */}
+          {/* LEFT: SPOTIFY MUSIC STUDIO WITH REAL ALBUM ARTWORK */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -115,7 +103,6 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 flex flex-col gap-5 rounded-[30px] border border-white/12 bg-gradient-to-br from-[#0e1623]/92 via-[#090e1c]/95 to-[#0b1322]/92 p-5 sm:p-7 backdrop-blur-2xl shadow-[0_28px_75px_-25px_rgba(0,0,0,0.85)]"
           >
-            {/* Live Spotify Now-Playing Banner (When Active on Discord) OR Profile Header */}
             {liveSpotify ? (
               <div className="relative overflow-hidden rounded-2xl border border-[#1ED760]/35 bg-gradient-to-r from-[#1ED760]/18 via-[#12261e]/80 to-[#0c1424]/90 p-4">
                 <div className="flex items-center gap-4">
@@ -214,11 +201,11 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
               />
             </div>
 
-            {/* Quick-Pick Top Tracks from Tiến Đạt's Real Spotify Playlist */}
+            {/* 8 Real Top Spotify Tracks With Real Album Cover Art */}
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  <Sparkles className="h-3.5 w-3.5 text-[#1ED760]" />
+                  <SpotifyLogo className="h-3.5 w-3.5 text-[#1ED760]" />
                   Bài nghe nhiều trên Spotify
                 </span>
                 <button
@@ -235,7 +222,7 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {SPOTIFY_TOP_TRACKS.map((track, idx) => {
+                {SPOTIFY_TOP_TRACKS.map((track) => {
                   const isActive =
                     selectedEmbed.type === "track" &&
                     selectedEmbed.id === track.id;
@@ -250,32 +237,54 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
                           title: track.title,
                         })
                       }
-                      className={`group relative flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all duration-300 cursor-pointer overflow-hidden ${
+                      className={`group relative flex items-center gap-3 rounded-xl border p-2 text-left transition-all duration-300 cursor-pointer overflow-hidden ${
                         isActive
                           ? "border-[#1ED760]/70 bg-[#1ED760]/12 shadow-[0_0_24px_-6px_rgba(30,215,96,0.45)]"
                           : "border-white/8 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.06] hover:-translate-y-0.5"
                       }`}
                     >
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-all ${
-                          isActive
-                            ? "bg-[#1ED760] text-[#041208]"
-                            : "bg-white/[0.06] text-slate-300 group-hover:bg-[#1ED760] group-hover:text-[#041208]"
-                        }`}
-                      >
-                        <Play className="h-3.5 w-3.5 fill-current ml-0.5 hidden group-hover:block" />
-                        <span className="group-hover:hidden">
-                          0{idx + 1}
-                        </span>
-                      </span>
+                      {/* Real Spotify Album Cover Art + Play/Equalizer Overlay */}
+                      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#141722] ring-1 ring-white/10 shadow-md">
+                        <Image
+                          src={track.cover}
+                          alt={track.title}
+                          fill
+                          sizes="48px"
+                          unoptimized
+                          className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <div
+                          className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
+                            isActive
+                              ? "bg-black/55 opacity-100"
+                              : "bg-black/50 opacity-0 group-hover:opacity-100"
+                          }`}
+                        >
+                          {isActive ? (
+                            <span className="flex items-end gap-[2px] h-3.5">
+                              {[0.1, 0.35, 0].map((d, i) => (
+                                <i
+                                  key={i}
+                                  style={{ animationDelay: `${d}s` }}
+                                  className="block w-[2.5px] rounded-full bg-[#1ED760] eq-bar-playing"
+                                />
+                              ))}
+                            </span>
+                          ) : (
+                            <Play className="h-4 w-4 fill-white text-white ml-0.5" />
+                          )}
+                        </div>
+                      </div>
+
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-white truncate">
                           {track.title}
                         </p>
-                        <p className="text-[11px] text-slate-400 truncate">
+                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
                           {track.artist}
                         </p>
                       </div>
+
                       <span
                         className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold border border-white/10"
                         style={{
@@ -315,7 +324,7 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             </div>
           </motion.div>
 
-          {/* RIGHT: REDESIGNED MODERN INTERACTIVE HOBBIES BENTO */}
+          {/* RIGHT: HOBBIES BENTO WITH REALISTIC 3D RENDERED ICONS */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -336,57 +345,59 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5 flex-1">
-              {HOBBIES.map((hobby, idx) => {
-                const Icon = HOBBY_ICONS[hobby.icon];
-                return (
-                  <motion.div
-                    key={hobby.label}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.45, delay: idx * 0.08 }}
-                    whileHover={{ y: -4, scale: 1.015 }}
-                    className={`group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1020]/90 p-5 backdrop-blur-xl transition-all duration-300 ${hobby.borderHover}`}
-                  >
-                    {/* Hover ambient corner spotlight */}
-                    <div
-                      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${hobby.gradient} opacity-45 group-hover:opacity-100 transition-opacity duration-500`}
-                    />
+              {HOBBIES.map((hobby, idx) => (
+                <motion.div
+                  key={hobby.label}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  whileHover={{ y: -4, scale: 1.015 }}
+                  className={`group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1020]/90 p-5 backdrop-blur-xl transition-all duration-300 ${hobby.borderHover}`}
+                >
+                  <div
+                    className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${hobby.gradient} opacity-45 group-hover:opacity-100 transition-opacity duration-500`}
+                  />
 
-                    <div className="relative z-10 flex items-start gap-4">
-                      <div
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6"
-                        style={{
-                          backgroundColor: `${hobby.color}1e`,
-                          color: hobby.color,
-                          boxShadow: `0 10px 26px -8px ${hobby.color}66`,
-                        }}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h4 className="font-display text-base font-bold text-white">
-                            {hobby.label}
-                          </h4>
-                          <span
-                            className="rounded-full px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider"
-                            style={{
-                              color: hobby.color,
-                              backgroundColor: `${hobby.color}18`,
-                            }}
-                          >
-                            {hobby.tag}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300/85">
-                          {hobby.desc}
-                        </p>
-                      </div>
+                  <div className="relative z-10 flex items-start gap-4">
+                    {/* Realistic 3D Rendered Icon */}
+                    <div
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] p-2 shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                      style={{
+                        boxShadow: `0 12px 28px -10px ${hobby.color}55`,
+                      }}
+                    >
+                      <Image
+                        src={hobby.iconImage}
+                        alt={hobby.label}
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className="h-10 w-10 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
+                      />
                     </div>
-                  </motion.div>
-                );
-              })}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-display text-base font-bold text-white">
+                          {hobby.label}
+                        </h4>
+                        <span
+                          className="rounded-full px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider"
+                          style={{
+                            color: hobby.color,
+                            backgroundColor: `${hobby.color}18`,
+                          }}
+                        >
+                          {hobby.tag}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-300/85">
+                        {hobby.desc}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
             </div>
           </motion.div>
         </div>

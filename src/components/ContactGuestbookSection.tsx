@@ -6,15 +6,10 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  Code2,
   Copy,
-  Flame,
-  Heart,
   Mail,
-  MessageSquareHeart,
-  Music,
+  MessageSquare,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import type {
@@ -23,27 +18,67 @@ import type {
 } from "@/app/api/guestbook/route";
 import { useSceneTransition } from "./SceneTransitionProvider";
 
-const MOODS: {
+// Minimal editorial category tags (no cheesy system emojis!) — maps cleanly to existing Postgres enum
+const NOTE_TAGS: {
   id: GuestbookMood;
   label: string;
-  emoji: string;
-  icon: typeof Sparkles;
-  color: string;
+  dot: string;
+  avatarBg: string;
+  ring: string;
 }[] = [
-  { id: "spark", label: "Ấn tượng", emoji: "✨", icon: Sparkles, color: "#7c6cff" },
-  { id: "fire", label: "Quá cháy", emoji: "🔥", icon: Flame, color: "#f97316" },
-  { id: "heart", label: "Yêu thích", emoji: "❤️", icon: Heart, color: "#ff5d8f" },
-  { id: "code", label: "Code đỉnh", emoji: "💻", icon: Code2, color: "#2be6c8" },
-  { id: "music", label: "Chill", emoji: "🎵", icon: Music, color: "#38bdf8" },
+  {
+    id: "spark",
+    label: "Ghé thăm",
+    dot: "#a78bfa",
+    avatarBg: "from-[#4c3ec7] to-[#7c6cff]",
+    ring: "border-[#a78bfa]/60 bg-[#7c6cff]/15 text-white",
+  },
+  {
+    id: "fire",
+    label: "Ấn tượng",
+    dot: "#fb923c",
+    avatarBg: "from-[#c2410c] to-[#f97316]",
+    ring: "border-[#fb923c]/60 bg-[#f97316]/15 text-white",
+  },
+  {
+    id: "heart",
+    label: "Yêu thích",
+    dot: "#fb7185",
+    avatarBg: "from-[#be123c] to-[#f43f5e]",
+    ring: "border-[#fb7185]/60 bg-[#f43f5e]/15 text-white",
+  },
+  {
+    id: "code",
+    label: "Bàn về code",
+    dot: "#2be6c8",
+    avatarBg: "from-[#0f766e] to-[#14b8a6]",
+    ring: "border-[#2be6c8]/60 bg-[#2be6c8]/15 text-white",
+  },
+  {
+    id: "music",
+    label: "Âm nhạc",
+    dot: "#1ED760",
+    avatarBg: "from-[#15803d] to-[#1ED760]",
+    ring: "border-[#1ED760]/60 bg-[#1ED760]/15 text-white",
+  },
 ];
 
-const MOOD_EMOJI_MAP: Record<GuestbookMood, string> = {
-  spark: "✨",
-  fire: "🔥",
-  heart: "❤️",
-  code: "💻",
-  music: "🎵",
-};
+const TAG_MAP: Record<GuestbookMood, (typeof NOTE_TAGS)[number]> =
+  Object.fromEntries(NOTE_TAGS.map((t) => [t.id, t])) as Record<
+    GuestbookMood,
+    (typeof NOTE_TAGS)[number]
+  >;
+
+function getInitials(name: string): string {
+  const parts = name
+    .trim()
+    .replace(/\([^)]*\)/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 function formatDateVi(iso: string): string {
   try {
@@ -274,7 +309,7 @@ export function ContactGuestbookSection() {
           className="text-center mb-14"
         >
           <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#2be6c8]">
-            <MessageSquareHeart className="h-3.5 w-3.5" />
+            <MessageSquare className="h-3.5 w-3.5" />
             05 · Kết nối &amp; Sổ lưu bút
           </span>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold text-white">
@@ -287,7 +322,7 @@ export function ContactGuestbookSection() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT: Direct Email & Authentic Brand Social Cards with Rich Hover Glow */}
+          {/* LEFT: Direct Email & Authentic Brand Social Cards */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -295,7 +330,6 @@ export function ContactGuestbookSection() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-5 space-y-6"
           >
-            {/* Direct Email Box */}
             <div className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
               <h3 className="font-display text-xl font-bold text-white">
                 Gửi Email Trực Tiếp
@@ -334,7 +368,6 @@ export function ContactGuestbookSection() {
               </a>
             </div>
 
-            {/* Authentic Platform Brand Cards with Animated Glow + Tilt Hover */}
             <div className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
               <h3 className="font-display text-lg font-bold text-white mb-4">
                 Tìm mình trên các nền tảng
@@ -348,7 +381,6 @@ export function ContactGuestbookSection() {
                     rel="noopener noreferrer"
                     className={`group relative flex items-center justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0b0f1e]/85 px-4 py-3.5 transition-all duration-300 hover:-translate-y-1 ${item.borderHover} ${item.shadowHover}`}
                   >
-                    {/* Animated brand radial wash on hover */}
                     <div
                       className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       style={{
@@ -376,7 +408,6 @@ export function ContactGuestbookSection() {
                   </a>
                 ))}
 
-                {/* Discord Click-to-Copy Brand Card */}
                 <button
                   type="button"
                   onClick={handleCopyDiscord}
@@ -411,7 +442,7 @@ export function ContactGuestbookSection() {
             </div>
           </motion.div>
 
-          {/* RIGHT: Interactive Guestbook Wall (2 Latest Visible + Inner Scrollbox for Older) */}
+          {/* RIGHT: Clean Minimal Designer Guestbook (No Cheesy Emojis!) */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -419,7 +450,6 @@ export function ContactGuestbookSection() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 space-y-6"
           >
-            {/* Write Comment Form */}
             <form
               onSubmit={handleSubmit}
               className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 sm:p-7 backdrop-blur-xl space-y-4"
@@ -446,7 +476,7 @@ export function ContactGuestbookSection() {
                   maxLength={50}
                   value={authorName}
                   onChange={(e) => setAuthorName(e.target.value)}
-                  placeholder="Ví dụ: Minh Khôi, Dev Friend..."
+                  placeholder="Nhập tên của bạn..."
                   className="w-full rounded-xl border border-white/12 bg-black/40 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#2be6c8] transition-colors"
                 />
               </div>
@@ -456,7 +486,7 @@ export function ContactGuestbookSection() {
                   htmlFor="gb-message"
                   className="block text-xs font-semibold text-slate-300 mb-1.5"
                 >
-                  Cảm nhận hoặc lời chào
+                  Nội dung lời nhắn
                 </label>
                 <textarea
                   id="gb-message"
@@ -469,26 +499,35 @@ export function ContactGuestbookSection() {
                 />
               </div>
 
+              {/* Clean Minimal Editorial Tag Selector (Zero Cheesy Emojis) */}
               <div>
                 <span className="block text-xs font-semibold text-slate-300 mb-2">
-                  Chọn cảm xúc
+                  Chủ đề
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {MOODS.map((m) => {
-                    const selected = mood === m.id;
+                  {NOTE_TAGS.map((tag) => {
+                    const selected = mood === tag.id;
                     return (
                       <button
-                        key={m.id}
+                        key={tag.id}
                         type="button"
-                        onClick={() => setMood(m.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                        onClick={() => setMood(tag.id)}
+                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                           selected
-                            ? "border-[#2be6c8] bg-[#2be6c8]/15 text-white scale-105"
-                            : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
+                            ? tag.ring
+                            : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-200"
                         }`}
                       >
-                        <span>{m.emoji}</span>
-                        <span>{m.label}</span>
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{
+                            backgroundColor: tag.dot,
+                            boxShadow: selected
+                              ? `0 0 10px ${tag.dot}`
+                              : "none",
+                          }}
+                        />
+                        <span>{tag.label}</span>
                       </button>
                     );
                   })}
@@ -509,7 +548,7 @@ export function ContactGuestbookSection() {
               </button>
             </form>
 
-            {/* Compact Guestbook Feed: Shows 2 Latest Messages + Inner Scroll for Older Messages */}
+            {/* Compact Guestbook Feed: Clean Monogram Initials Avatars + 2 Latest Visible + Inner Scroll */}
             <div className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display text-lg font-bold text-white">
@@ -539,41 +578,49 @@ export function ContactGuestbookSection() {
                   </p>
                 ) : (
                   <AnimatePresence initial={false}>
-                    {entries.map((item, idx) => (
-                      <motion.div
-                        key={item.id}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className={`rounded-2xl border p-3.5 transition-colors ${
-                          idx < 2
-                            ? "border-white/12 bg-black/35"
-                            : "border-white/8 bg-black/25"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7c6cff]/30 to-[#2be6c8]/25 border border-white/15 text-sm">
-                              {MOOD_EMOJI_MAP[item.mood] ?? "✨"}
-                            </span>
-                            <span className="text-sm font-bold text-white truncate">
-                              {item.author_name}
-                            </span>
-                            {idx === 0 && (
-                              <span className="rounded-full bg-[#2be6c8]/15 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#2be6c8]">
-                                Mới nhất
+                    {entries.map((item, idx) => {
+                      const tagMeta = TAG_MAP[item.mood] ?? TAG_MAP.spark;
+                      return (
+                        <motion.div
+                          key={item.id}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          className={`rounded-2xl border p-3.5 transition-colors ${
+                            idx < 2
+                              ? "border-white/12 bg-black/35"
+                              : "border-white/8 bg-black/25"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              {/* Sleek Initials Monogram Avatar */}
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${tagMeta.avatarBg} text-[11px] font-bold tracking-tight text-white shadow-sm ring-1 ring-white/15`}
+                              >
+                                {getInitials(item.author_name)}
                               </span>
-                            )}
+                              <span className="text-sm font-bold text-white truncate">
+                                {item.author_name}
+                              </span>
+                              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: tagMeta.dot }}
+                                />
+                                {tagMeta.label}
+                              </span>
+                            </div>
+                            <span className="font-mono text-[10.5px] text-slate-500 shrink-0">
+                              {formatDateVi(item.created_at)}
+                            </span>
                           </div>
-                          <span className="font-mono text-[10.5px] text-slate-500 shrink-0">
-                            {formatDateVi(item.created_at)}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 pl-10 text-xs sm:text-[13px] text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
-                          {item.message}
-                        </p>
-                      </motion.div>
-                    ))}
+                          <p className="mt-1.5 pl-10 text-xs sm:text-[13px] text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
+                            {item.message}
+                          </p>
+                        </motion.div>
+                      );
+                    })}
                   </AnimatePresence>
                 )}
               </div>

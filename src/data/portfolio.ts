@@ -50,6 +50,7 @@ export interface SpotifyTrackItem {
   artist: string;
   tag: string;
   accent: string;
+  cover: string;
   spotifyUrl: string;
 }
 
@@ -364,6 +365,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "B Ray",
     tag: "On Repeat",
     accent: "#1ED760",
+    cover: "/images/tracks/0XQCWMgEXKW3RrSTkRRchX.webp",
     spotifyUrl: "https://open.spotify.com/track/0XQCWMgEXKW3RrSTkRRchX",
   },
   {
@@ -372,6 +374,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "GREY D",
     tag: "Chill Vibe",
     accent: "#38bdf8",
+    cover: "/images/tracks/7bFFUPBiF15n8m8RziqS4o.webp",
     spotifyUrl: "https://open.spotify.com/track/7bFFUPBiF15n8m8RziqS4o",
   },
   {
@@ -380,6 +383,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "B Ray",
     tag: "Favorite",
     accent: "#a78bfa",
+    cover: "/images/tracks/6J7yTkpFy3pz6y4zEewJ5I.webp",
     spotifyUrl: "https://open.spotify.com/track/6J7yTkpFy3pz6y4zEewJ5I",
   },
   {
@@ -388,6 +392,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "Hngle, Bảo Anh",
     tag: "Late Night",
     accent: "#fb7185",
+    cover: "/images/tracks/6ELX356o21U28T73ZxruUj.webp",
     spotifyUrl: "https://open.spotify.com/track/6ELX356o21U28T73ZxruUj",
   },
   {
@@ -396,6 +401,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "B Ray",
     tag: "Top Pick",
     accent: "#2be6c8",
+    cover: "/images/tracks/3CyGK8BeJ5iCunpzvHyINs.webp",
     spotifyUrl: "https://open.spotify.com/track/3CyGK8BeJ5iCunpzvHyINs",
   },
   {
@@ -404,6 +410,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "MONSTAR",
     tag: "Acoustic",
     accent: "#f59e0b",
+    cover: "/images/tracks/3XRvVlOBvClOq1KpI50uKC.webp",
     spotifyUrl: "https://open.spotify.com/track/3XRvVlOBvClOq1KpI50uKC",
   },
   {
@@ -412,6 +419,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "Marino, Promoting Sounds",
     tag: "Coding Flow",
     accent: "#60a5fa",
+    cover: "/images/tracks/3KR1JFRwYzha78aE9SpX3a.webp",
     spotifyUrl: "https://open.spotify.com/track/3KR1JFRwYzha78aE9SpX3a",
   },
   {
@@ -420,6 +428,7 @@ export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
     artist: "Hà An Huy",
     tag: "Mood",
     accent: "#c084fc",
+    cover: "/images/tracks/3GB4HXnN9unbC4SqxSF3dW.webp",
     spotifyUrl: "https://open.spotify.com/track/3GB4HXnN9unbC4SqxSF3dW",
   },
 ];
@@ -479,7 +488,7 @@ export const HOBBIES = [
     color: "#f59e0b",
     gradient: "from-amber-500/20 via-orange-500/10 to-transparent",
     borderHover: "hover:border-amber-400/50",
-    icon: "volleyball" as const,
+    iconImage: "/images/hobbies/volleyball.webp",
   },
   {
     label: "Coi phim",
@@ -488,7 +497,7 @@ export const HOBBIES = [
     color: "#ff5d8f",
     gradient: "from-rose-500/20 via-pink-500/10 to-transparent",
     borderHover: "hover:border-rose-400/50",
-    icon: "film" as const,
+    iconImage: "/images/hobbies/film.webp",
   },
   {
     label: "Đọc sách",
@@ -497,7 +506,7 @@ export const HOBBIES = [
     color: "#2be6c8",
     gradient: "from-teal-400/20 via-cyan-500/10 to-transparent",
     borderHover: "hover:border-teal-400/50",
-    icon: "book" as const,
+    iconImage: "/images/hobbies/book.webp",
   },
   {
     label: "Nghe nhạc",
@@ -506,6 +515,6 @@ export const HOBBIES = [
     color: "#1ED760",
     gradient: "from-emerald-500/20 via-green-500/10 to-transparent",
     borderHover: "hover:border-emerald-400/50",
-    icon: "music" as const,
+    iconImage: "/images/hobbies/music.webp",
   },
 ];
