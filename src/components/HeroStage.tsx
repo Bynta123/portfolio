@@ -8,7 +8,6 @@ import {
   BarChart3,
   Eye,
   Radio,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
@@ -40,8 +39,9 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
     offset: ["start start", "end start"],
   });
 
-  const galaxyScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.18]);
+  const bgY = useTransform(scrollYProgress, [0, 1], [0, 50]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, -85]);
   const titleOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.08]);
   const portraitY = useTransform(scrollYProgress, [0, 1], [0, -45]);
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
@@ -56,54 +56,38 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
       ref={containerRef}
       className="relative h-[145vh] w-full"
     >
-      {/* Sticky Full-Viewport Milky Way Hero Stage */}
+      {/* Sticky Full-Viewport Real Milky Way Hero Stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-20 sm:pt-24">
-        {/* Layer 1: Sparkling Milky Way Nebula + Celestial Accents */}
+        {/* Layer 1: Real Photorealistic Milky Way Galaxy & Mountain Silhouettes with Parallax */}
         <motion.div
-          style={{ scale: galaxyScale }}
-          className="pointer-events-none absolute inset-0 z-0"
+          style={{ scale: bgScale, y: bgY }}
+          className="pointer-events-none absolute inset-0 z-0 will-change-transform"
         >
-          {/* Radiant Milky Way Diagonal Dust Core */}
+          <Image
+            src="/images/milkyway-hero.webp"
+            alt="Bầu trời ngân hà Milky Way lung linh"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center brightness-[0.95] contrast-[1.05]"
+          />
+          {/* Atmospheric depth glaze so foreground white swash lettering pops like crystal */}
           <div
-            className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 h-[380px] w-[125vw] -rotate-[19deg] blur-[65px] opacity-85"
+            className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(90deg, transparent 5%, rgba(124,108,255,0.28) 25%, rgba(255,255,255,0.22) 48%, rgba(43,230,200,0.28) 68%, rgba(255,93,143,0.2) 86%, transparent 98%)",
+                "linear-gradient(180deg, rgba(4,6,14,0.52) 0%, rgba(4,6,14,0.18) 38%, rgba(4,6,14,0.34) 76%, #05070e 100%)",
             }}
           />
 
-          {/* Glowing Luminous Crescent Moon + Halo */}
-          <div
-            className="hidden sm:block absolute top-[14%] right-[11%] h-14 w-14 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle at 35% 32%, #fffef5, #f5edd2 58%, #d4c89b 100%)",
-              boxShadow:
-                "0 0 48px 14px rgba(255,250,220,0.22), 0 0 110px 38px rgba(124,108,255,0.16)",
-            }}
-          />
-
-          {/* Subtle Ringed Cosmic Planet Left */}
-          <div className="hidden md:block absolute top-[26%] left-[9%] -rotate-[22deg] opacity-85">
-            <div
-              className="relative h-10 w-10 rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle at 30% 30%, #a78bfa, #4f46e5 68%, #1e1b4b 100%)",
-                boxShadow: "0 0 24px rgba(124,108,255,0.45)",
-              }}
-            >
-              <div className="absolute left-1/2 top-1/2 h-4 w-[76px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#c4b5fd]/55 shadow-[0_0_12px_rgba(124,108,255,0.45)]" />
-            </div>
-          </div>
-
-          {/* Crisp Star-Twinkle Sparkle Accents */}
+          {/* Subtle Shimmering 4-Point Diamond Starlight Accents Over the Real Milky Way */}
           {[
-            { top: "18%", left: "24%", size: 16, delay: 0 },
-            { top: "22%", right: "25%", size: 14, delay: 0.9 },
-            { top: "54%", left: "14%", size: 12, delay: 1.6 },
-            { top: "48%", right: "16%", size: 18, delay: 0.5 },
-            { top: "34%", left: "36%", size: 10, delay: 2.1 },
+            { top: "16%", left: "22%", size: 15, delay: 0 },
+            { top: "24%", right: "23%", size: 13, delay: 0.9 },
+            { top: "48%", left: "12%", size: 12, delay: 1.5 },
+            { top: "44%", right: "14%", size: 16, delay: 0.4 },
+            { top: "29%", left: "41%", size: 10, delay: 2.0 },
+            { top: "36%", right: "34%", size: 11, delay: 1.2 },
           ].map((sp, i) => (
             <motion.svg
               key={i}
@@ -117,17 +101,17 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                 height: sp.size,
               }}
               animate={{
-                scale: [0.65, 1.25, 0.65],
-                opacity: [0.35, 1, 0.35],
+                scale: [0.6, 1.25, 0.6],
+                opacity: [0.3, 1, 0.3],
                 rotate: [0, 45, 0],
               }}
               transition={{
-                duration: 3.4 + i * 0.4,
+                duration: 3.2 + i * 0.45,
                 delay: sp.delay,
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              className="absolute text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]"
+              className="absolute text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.95)]"
             >
               <path
                 d="M12 1L14.3 9.7L23 12L14.3 14.3L12 23L9.7 14.3L1 12L9.7 9.7L12 1Z"
@@ -137,61 +121,54 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
           ))}
         </motion.div>
 
-        {/* Layer 2: Unobstructed Sculptural Editorial "Portfolio" Typography + Clean Stardust Portrait */}
-        <div className="relative z-20 mx-auto my-auto flex w-full max-w-6xl flex-col items-center justify-center px-4 text-center">
-          {/* Top Sculptural Headline — 100% Clear & Unobstructed! */}
+        {/* Layer 2: Luxury Marlino-Inspired Swash Serif "Portfolio" Typography + Clean Portrait */}
+        <div className="relative z-20 mx-auto my-auto flex w-full max-w-5xl flex-col items-center justify-center px-4 text-center">
           <motion.div
             style={{ y: titleY, opacity: titleOpacity }}
-            className="flex flex-col items-center select-none"
+            className="w-full max-w-3xl flex flex-col items-center select-none"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.26em] text-[#5eead4] uppercase backdrop-blur-md shadow-[0_0_24px_rgba(43,230,200,0.18)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              {PROFILE.fullName} · {PROFILE.handle}
-            </span>
+            {/* Editorial Luxury Top Hairline Framing (Marlino Poster Style) */}
+            <div className="w-full flex items-center justify-between gap-4 px-2 sm:px-6 mb-2 text-[11px] sm:text-xs font-medium tracking-[0.14em] text-white/85">
+              <div className="flex items-center gap-3">
+                <span className="font-sans font-semibold text-white">
+                  {PROFILE.fullName}
+                </span>
+                <span className="hidden sm:inline-block h-px w-20 bg-white/55" />
+              </div>
+              <span className="font-mono text-white/85">
+                {PROFILE.handle} · 2026
+              </span>
+            </div>
 
-            <p className="mt-3 sm:mt-4 font-mono text-[11px] sm:text-xs tracking-[0.42em] uppercase text-slate-300/80">
-              Welcome to my
-            </p>
-
-            {/* Artistic High-Fashion "Portfolio" Title */}
-            <div className="relative mt-0.5">
-              {/* Soft behind-text galaxy halo */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-16 sm:h-24 blur-[42px] opacity-65"
-                style={{
-                  background:
-                    "linear-gradient(90deg, #7c6cff 0%, #2be6c8 50%, #ff5d8f 100%)",
-                }}
+            {/* Bespoke Marlino-Style Decorative Swash Serif "Portfolio" Wordmark */}
+            <h1 className="sr-only">Portfolio — Đỗ Tiến Đạt</h1>
+            <div className="relative flex items-center justify-center w-full max-w-[330px] sm:max-w-[500px] md:max-w-[600px] py-1">
+              <Image
+                src="/images/portfolio-wordmark.webp"
+                alt="Portfolio"
+                width={1086}
+                height={255}
+                priority
+                className="w-full h-auto object-contain select-none drop-shadow-[0_0_28px_rgba(255,255,255,0.34)] drop-shadow-[0_14px_34px_rgba(0,0,0,0.72)]"
               />
-              <h1
-                className="relative italic font-extrabold leading-[0.95] tracking-[-0.02em] text-milky-shimmer drop-shadow-[0_12px_38px_rgba(124,108,255,0.45)]"
-                style={{
-                  fontFamily: "var(--font-editorial)",
-                  fontSize: "clamp(3.6rem, 9.2vw, 7.2rem)",
-                }}
-              >
-                Portfolio
-              </h1>
             </div>
           </motion.div>
 
-          {/* Clean Centerpiece Portrait Floating BELOW the Headline (Zero Text Overlap!) */}
+          {/* Clean Centerpiece Portrait Floating Below the Swash Headline */}
           <motion.div
             style={{ y: portraitY, scale: portraitScale }}
-            className="relative mt-5 sm:mt-6 flex items-center justify-center"
+            className="relative mt-4 sm:mt-5 flex items-center justify-center"
           >
-            {/* Outer Cosmic Orbit Ring */}
-            <div className="pointer-events-none absolute -inset-5 rounded-[38px] border border-white/[0.07] bg-gradient-to-b from-[#7c6cff]/10 via-transparent to-[#2be6c8]/10 blur-[1px]" />
+            <div className="pointer-events-none absolute -inset-4 rounded-[34px] border border-white/15 bg-white/[0.03] backdrop-blur-[2px]" />
 
-            <div className="group relative w-[205px] sm:w-[238px] md:w-[258px] aspect-[3/4] rounded-[28px] p-[2px] bg-gradient-to-b from-[#ffb085]/80 via-[#7c6cff]/70 to-[#2be6c8]/75 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.92),0_0_65px_-12px_rgba(124,108,255,0.5)]">
-              <div className="relative h-full w-full overflow-hidden rounded-[26px] bg-[#080b16]">
+            <div className="group relative w-[195px] sm:w-[228px] md:w-[248px] aspect-[3/4] rounded-[26px] p-[2px] bg-gradient-to-b from-white/75 via-[#f5c2a8]/65 to-[#a78bfa]/70 shadow-[0_32px_90px_-16px_rgba(0,0,0,0.92),0_0_55px_-12px_rgba(255,200,175,0.35)]">
+              <div className="relative h-full w-full overflow-hidden rounded-[24px] bg-[#080b16]">
                 <Image
                   src="/images/portrait-spotlight.webp"
                   alt="Đỗ Tiến Đạt"
                   fill
                   priority
-                  sizes="(max-width: 640px) 210px, 260px"
+                  sizes="(max-width: 640px) 200px, 250px"
                   className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
@@ -204,7 +181,7 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="hidden md:flex absolute -left-52 top-10 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0a0f22]/85 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.6)]"
+                className="hidden md:flex absolute -left-52 top-10 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
               >
                 <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dot}`} />
                 <div className="text-left">
@@ -229,9 +206,9 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="hidden md:flex absolute -right-48 bottom-12 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0a0f22]/85 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.6)]"
+                className="hidden md:flex absolute -right-48 bottom-12 items-center gap-2.5 rounded-2xl border border-white/18 bg-[#080c1c]/82 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c6cff]/25 text-[#2be6c8]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c6cff]/25 text-[#5eead4]">
                   <Eye className="h-4 w-4" />
                 </span>
                 <div className="text-left">
@@ -247,15 +224,15 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
           </motion.div>
         </div>
 
-        {/* Seamless Bottom Gradient Seam */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#05070e] via-[#05070e]/75 to-transparent" />
+        {/* Bottom Seamless Mountain-to-Obsidian Fade */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-36 bg-gradient-to-t from-[#05070e] via-[#05070e]/75 to-transparent" />
 
         {/* Bottom Live Telemetry Dock */}
         <motion.div
           style={{ opacity: hudOpacity }}
           className="relative z-30 mx-auto w-full max-w-5xl px-4 pb-5"
         >
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 rounded-3xl border border-white/14 bg-[#090d1e]/80 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)]">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 rounded-3xl border border-white/15 bg-[#080c1c]/78 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.88)]">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-6">
               {/* Live Viewers */}
               <div className="flex items-center gap-2.5">
@@ -331,8 +308,8 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
 
             <button
               type="button"
-              onClick={() => navigateToSection("about", "ABOUT ME")}
-              className="group inline-flex items-center gap-2 rounded-full bg-white text-[#05070e] px-4 py-2 text-xs font-bold transition-all hover:bg-[#2be6c8] hover:scale-[1.03] cursor-pointer"
+              onClick={() => navigateToSection("about", "About Me")}
+              className="group inline-flex items-center gap-2 rounded-full bg-white text-[#05070e] px-4 py-2 text-xs font-bold transition-all hover:bg-[#5eead4] hover:scale-[1.03] cursor-pointer"
             >
               <span>Khám phá về tôi</span>
               <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />

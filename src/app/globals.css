@@ -4,7 +4,8 @@
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   --font-display: "Sora", "Be Vietnam Pro", system-ui, sans-serif;
   --font-editorial: "Playfair Display", Georgia, serif;
-  --font-syne: "Syne", "Sora", sans-serif;
+  --font-swash: "Elsie Swash Caps", "Elsie", "Playfair Display", Georgia, serif;
+  --font-swash-mixed: "Elsie", "Elsie Swash Caps", "Playfair Display", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 

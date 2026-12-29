@@ -327,8 +327,8 @@ export function SceneTransitionProvider({
                   </span>
 
                   <span
-                    className="mt-3 italic font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-milky-shimmer drop-shadow-[0_10px_35px_rgba(124,108,255,0.45)]"
-                    style={{ fontFamily: "var(--font-editorial)" }}
+                    className="mt-3 font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-white drop-shadow-[0_10px_35px_rgba(255,255,255,0.28)]"
+                    style={{ fontFamily: "var(--font-swash-mixed)" }}
                   >
                     {transitionState.label}
                   </span>
