@@ -20,6 +20,10 @@ import {
   utils,
   type Scope,
 } from "animejs";
+import {
+  EldritchPortalShader,
+  type EldritchPortalShaderHandle,
+} from "./EldritchPortalShader";
 
 export interface TransitionOrigin {
   x: number;
@@ -114,7 +118,7 @@ const ELDRITCH_RUNE_PATHS = [
   "M -4,-6.5 L 4,0 L -4,6.5 M 1,-7.5 L 1,7.5 M -4,0 L 4,0",
 ];
 
-// Precomputed static sacred geometry constants (deterministic, zero runtime overhead)
+// Precomputed static sacred geometry constants
 const OCTAGRAM_SQ_A_OUTER = regularPolygonPoints(4, 206, 45);
 const OCTAGRAM_SQ_B_OUTER = regularPolygonPoints(4, 206, 0);
 const OCTAGRAM_SQ_A_INNER = regularPolygonPoints(4, 195, 45);
@@ -174,14 +178,14 @@ const ELDRITCH_SPARKS = Array.from({ length: 28 }, (_, i) => {
   const deg = i * (360 / 28) + ((i * 7) % 11) - 5;
   const rad = (deg * Math.PI) / 180;
   const baseR = 196 + ((i * 19) % 58);
-  const drift = 16 + ((i * 13) % 24);
+  const drift = 18 + ((i * 13) % 26);
   return {
     id: i,
     cx: Number((Math.cos(rad) * baseR).toFixed(2)),
     cy: Number((Math.sin(rad) * baseR).toFixed(2)),
     dx: Number((Math.cos(rad) * drift).toFixed(2)),
     dy: Number((Math.sin(rad) * drift).toFixed(2)),
-    maxR: Number((1.4 + ((i * 5) % 4) * 0.45).toFixed(2)),
+    maxR: Number((1.45 + ((i * 5) % 4) * 0.45).toFixed(2)),
     fill: i % 3 === 0 ? "#fef3c7" : i % 3 === 1 ? "#fbbf24" : "#fb923c",
   };
 });
@@ -197,18 +201,22 @@ interface ActiveTransition {
   originY: number;
   coverMaxRadius: number;
   revealMaxRadius: number;
+  coverMaxDist: number;
+  revealMaxDist: number;
   originGridIndex: number;
 }
 
 /**
- * Anime.js v5 Doctor Strange Eldritch Mandala & Sling-Ring Portal Transition
- * Techniques derived from juliangarnier/anime v5.1.0:
- *  - createScope({ root }) for safe React lifecycle & automatic revert
- *  - createTimeline({ defaults, onComplete }) with .label() & .call() sync
- *  - Multi-layer counter-rotating Eldritch Tao Mandala via svg.createDrawable
- *  - Sequential perimeter arcane rune ignition + radial ember spark burst
- *  - 2D radial grid stagger({ grid: [13, 7], from, axis }) from clicked tab
- *  - Center-out character stagger + optical unblur + monospace glyph scramble
+ * Unified Anime.js v5 + HyperFrames Cinema Motion Scene Transition
+ * Combines:
+ *  - Anime.js v5: createScope, createTimeline (.label/.call), svg.createDrawable,
+ *    2D radial grid stagger({ grid, from, axis }), center-out title stagger
+ *  - HyperFrames (heygen-com/hyperframes):
+ *    * WebGL GLSL fiery Sling-Ring portal shader (ridged-burn + sdf-iris + swirl-vortex + light-leak + ACES)
+ *    * Single radius proxy driving both WebGL shader and SVG mask on every frame
+ *    * Arrive-slow / leave-clean cinema pacing (long-tailed outExpo arrival, dead-still title hold,
+ *      diagonal key-light sweep pass, 45%-shorter accelerating exit)
+ *    * Outgoing/incoming page camera depth push & optical focus rack on <main>
  */
 function AnimeSceneOverlay({
   transition,
@@ -221,6 +229,8 @@ function AnimeSceneOverlay({
 }) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const scopeRef = useRef<Scope | null>(null);
+  const shaderRef = useRef<EldritchPortalShaderHandle | null>(null);
+  const [webglReady, setWebglReady] = useState(true);
 
   const onScrollJumpRef = useRef(onScrollJump);
   const onCompleteRef = useRef(onComplete);
@@ -251,7 +261,10 @@ function AnimeSceneOverlay({
     const palette = ["#fef3c7", "#fde68a", "#c4b5fd", "#e2e8f0", "#fb923c"];
     const midX = transition.vw / 2;
     const midY = transition.vh / 2;
-    const mandalaRadius = Math.min(285, Math.min(transition.vw, transition.vh) * 0.36);
+    const mandalaRadius = Math.min(
+      285,
+      Math.min(transition.vw, transition.vh) * 0.36
+    );
 
     for (let row = 0; row < GRID_ROWS; row++) {
       for (let col = 0; col < GRID_COLS; col++) {
@@ -261,10 +274,10 @@ function AnimeSceneOverlay({
         const fill = palette[(row * 5 + col * 3) % palette.length];
         const dist = Math.hypot(cx - midX, cy - midY);
         const centerClearance =
-          dist < mandalaRadius * 0.9
+          dist < mandalaRadius * 0.92
             ? 0
-            : dist < mandalaRadius * 1.28
-              ? (dist - mandalaRadius * 0.9) / (mandalaRadius * 0.38)
+            : dist < mandalaRadius * 1.3
+              ? (dist - mandalaRadius * 0.92) / (mandalaRadius * 0.38)
               : 1;
         points.push({ id: idx, cx, cy, fill, centerClearance });
       }
@@ -275,6 +288,14 @@ function AnimeSceneOverlay({
   useEffect(() => {
     const rootEl = overlayRef.current;
     if (!rootEl) return;
+
+    const mainEl = document.querySelector<HTMLElement>("main");
+    const resetMainCamera = () => {
+      if (!mainEl) return;
+      mainEl.style.transform = "";
+      mainEl.style.transformOrigin = "";
+      mainEl.style.filter = "";
+    };
 
     const scope = createScope({ root: rootEl }).add(() => {
       const mandalaPaths = rootEl.querySelectorAll<SVGGeometryElement>(
@@ -289,12 +310,72 @@ function AnimeSceneOverlay({
       const eyebrowEl = rootEl.querySelector<HTMLElement>(
         ".anime-eyebrow-text"
       );
+      const coverMaskCircle = rootEl.querySelector<SVGCircleElement>(
+        ".anime-cover-mask"
+      );
+      const revealMaskCircle = rootEl.querySelector<SVGCircleElement>(
+        ".anime-reveal-mask"
+      );
+      const coverHaloFallback = rootEl.querySelector<SVGCircleElement>(
+        ".anime-cover-halo-fallback"
+      );
+      const revealHaloFallback = rootEl.querySelector<SVGCircleElement>(
+        ".anime-reveal-halo-fallback"
+      );
 
       const mandalaDrawables = svg.createDrawable(mandalaPaths, 0.5, 0.5);
       const dividerDrawable = dividerPath
         ? svg.createDrawable(dividerPath, 0.5, 0.5)
         : [];
 
+      // HyperFrames single-owner portal proxy: keeps WebGL fiery Sling-Ring & SVG constellation mask pixel-locked on every frame
+      const portalProxy = {
+        time: 0,
+        coverNorm: 0,
+        revealNorm: 0,
+        sweep: -0.45,
+        energy: 0,
+      };
+
+      const syncPortalFrame = () => {
+        const coverPx = portalProxy.coverNorm * transition.coverMaxRadius;
+        const revealPx = portalProxy.revealNorm * transition.revealMaxRadius;
+
+        if (coverMaskCircle) coverMaskCircle.setAttribute("r", coverPx.toFixed(2));
+        if (revealMaskCircle) revealMaskCircle.setAttribute("r", revealPx.toFixed(2));
+        if (coverHaloFallback) coverHaloFallback.setAttribute("r", coverPx.toFixed(2));
+        if (revealHaloFallback) revealHaloFallback.setAttribute("r", revealPx.toFixed(2));
+
+        shaderRef.current?.renderFrame({
+          time: portalProxy.time,
+          cover: portalProxy.coverNorm * transition.coverMaxDist,
+          reveal: portalProxy.revealNorm * transition.revealMaxDist,
+          sweep: portalProxy.sweep,
+          energy: portalProxy.energy,
+        });
+      };
+
+      // HyperFrames camera depth & focus-rack proxy on <main>
+      const cameraProxy = { scale: 1, blur: 0 };
+      const syncCameraOrigin = () => {
+        if (!mainEl) return;
+        const centerY = window.scrollY + window.innerHeight / 2;
+        mainEl.style.transformOrigin = `50% ${Math.round(centerY)}px`;
+      };
+      const applyCamera = () => {
+        if (!mainEl) return;
+        const s = cameraProxy.scale;
+        const b = cameraProxy.blur;
+        if (Math.abs(s - 1) < 0.0005 && b < 0.08) {
+          resetMainCamera();
+          return;
+        }
+        mainEl.style.transform = `scale(${s.toFixed(4)})`;
+        mainEl.style.filter = b > 0.08 ? `blur(${b.toFixed(2)}px)` : "";
+      };
+      syncCameraOrigin();
+
+      // Title optical focus blur proxy
       const blurProxy = { amount: 11 };
       const applyBlur = () => {
         if (!titleBlurWrap) return;
@@ -305,6 +386,7 @@ function AnimeSceneOverlay({
       };
       applyBlur();
 
+      // Monospace eyebrow glyph scramble proxy
       const targetEyebrowChars = Array.from(eyebrowText.normalize("NFC"));
       const scrambleProxy = { progress: 0 };
       const applyScramble = () => {
@@ -326,73 +408,99 @@ function AnimeSceneOverlay({
       };
       applyScramble();
 
+      syncPortalFrame();
+
       const tl = createTimeline({
         defaults: {
           ease: "inOutQuart",
         },
+        onUpdate: () => {
+          syncPortalFrame();
+        },
         onComplete: () => {
+          resetMainCamera();
           onCompleteRef.current();
         },
       });
 
       tl.label("ENTER", 0)
-        // 1. Soft atmospheric dimming veil behind the expanding Sling-Ring portal
+        // Continuous shader time & energy driver across the full 2.24s sequence
+        .add(
+          portalProxy,
+          {
+            time: [0, 2.3],
+            duration: 2260,
+            ease: "linear",
+          },
+          "ENTER"
+        )
+        .add(
+          portalProxy,
+          {
+            energy: [
+              { to: 1, duration: 760, ease: "outCubic" },
+              { to: 1, duration: 640, ease: "linear" },
+              { to: 0, duration: 720, ease: "inQuad" },
+            ],
+          },
+          "ENTER"
+        )
+        // 1. Outgoing page optical camera push (HyperFrames motion.md soft depth cut)
+        .add(
+          cameraProxy,
+          {
+            scale: [1, 1.032],
+            blur: [0, 5.5],
+            duration: 720,
+            ease: "inQuad",
+            onUpdate: applyCamera,
+          },
+          "ENTER"
+        )
+        // 2. Soft ambient veil behind the expanding fiery Sling-Ring portal
         .add(
           ".anime-ambient-veil",
           {
             opacity: [0, 1],
-            duration: 480,
+            duration: 460,
             ease: "outQuad",
           },
           "ENTER"
         )
-        // 2. Cosmic Sling-Ring portal expands smoothly from the clicked header button
+        // 3. Single-owner Sling-Ring portal cover expansion from clicked header tab
         .add(
-          ".anime-cover-mask",
+          portalProxy,
           {
-            r: [0, transition.coverMaxRadius],
+            coverNorm: [0, 1],
             duration: 940,
             ease: "inOutQuint",
           },
           "ENTER"
         )
-        // 3. Fiery golden Eldritch rim hugging the exact expanding portal edge
+        // Fallback SVG rim opacity (only shown if WebGL is unavailable)
         .add(
-          ".anime-cover-halo",
+          ".anime-cover-halo-fallback",
           {
-            r: [0, transition.coverMaxRadius],
             opacity: [
               { to: 1, duration: 200, ease: "outSine" },
               { to: 0.72, duration: 500, ease: "inOutQuad" },
               { to: 0, duration: 240, ease: "inQuad" },
             ],
-            strokeWidth: [4, 1.8, 0.45],
             duration: 940,
-            ease: "inOutQuint",
           },
           "ENTER"
         )
-        // 4. Warm golden sanctum core & cosmic nebula glow
-        .add(
-          ".anime-nebula-glow",
-          {
-            opacity: [0, 0.92],
-            duration: 840,
-            ease: "outQuart",
-          },
-          "ENTER+=140"
-        )
-        // 5. Iconic Anime.js 2D Constellation Grid Stagger radiating from clicked tab
+        // 4. Anime.js 2D Constellation Grid Stagger radiating from clicked tab
         .add(
           ".anime-grid-star",
           {
             r: [
-              { to: 2.5, duration: 350, ease: "outSine" },
-              { to: 1.15, duration: 500, ease: "inOutQuad" },
+              { to: 2.4, duration: 350, ease: "outSine" },
+              { to: 1.1, duration: 480, ease: "inOutQuad" },
             ],
             opacity: [
-              { to: 0.88, duration: 310, ease: "outSine" },
-              { to: 0.28, duration: 520, ease: "inOutQuad" },
+              { to: 0.86, duration: 310, ease: "outSine" },
+              { to: 0.28, duration: 500, ease: "inOutQuad" },
             ],
             translateX: [
               {
@@ -401,10 +509,10 @@ function AnimeSceneOverlay({
                   from: transition.originGridIndex,
                   axis: "x",
                 }),
-                duration: 420,
+                duration: 400,
                 ease: "outSine",
               },
-              { to: 0, duration: 540, ease: "inOutSine" },
+              { to: 0, duration: 520, ease: "inOutSine" },
             ],
             translateY: [
               {
@@ -413,35 +521,35 @@ function AnimeSceneOverlay({
                   from: transition.originGridIndex,
                   axis: "y",
                 }),
-                duration: 420,
+                duration: 400,
                 ease: "outSine",
               },
-              { to: 0, duration: 540, ease: "inOutSine" },
+              { to: 0, duration: 520, ease: "inOutSine" },
             ],
-            delay: stagger(25, {
+            delay: stagger(24, {
               grid: [GRID_COLS, GRID_ROWS],
               from: transition.originGridIndex,
             }),
           },
           "ENTER+=130"
         )
-        // 6. Doctor Strange Tao Mandala Master Stage Conjure (scale + opacity)
+        // 5. Doctor Strange Tao Mandala Master Conjure (long-tailed outExpo arrival)
         .add(
           ".eldritch-mandala-stage",
           {
             opacity: [0, 1],
-            scale: [0.76, 1],
-            duration: 820,
+            scale: [0.74, 1],
+            duration: 840,
             ease: "outExpo",
           },
           "ENTER+=120"
         )
-        // 7. Multi-Layer Counter-Rotating Sacred Geometry Rings
+        // 6. Four Independent Counter-Rotating Sacred Geometry Layers
         .add(
           ".eldritch-layer-outer",
           {
-            rotate: [-34, 14],
-            duration: 1420,
+            rotate: [-36, 12],
+            duration: 1380,
             ease: "outCubic",
           },
           "ENTER+=120"
@@ -449,8 +557,8 @@ function AnimeSceneOverlay({
         .add(
           ".eldritch-layer-octagram",
           {
-            rotate: [28, -12],
-            duration: 1420,
+            rotate: [30, -10],
+            duration: 1380,
             ease: "outCubic",
           },
           "ENTER+=120"
@@ -458,8 +566,8 @@ function AnimeSceneOverlay({
         .add(
           ".eldritch-layer-mid",
           {
-            rotate: [-24, 18],
-            duration: 1420,
+            rotate: [-24, 16],
+            duration: 1380,
             ease: "outCubic",
           },
           "ENTER+=120"
@@ -467,42 +575,42 @@ function AnimeSceneOverlay({
         .add(
           ".eldritch-layer-core",
           {
-            rotate: [18, -16],
-            duration: 1420,
+            rotate: [18, -14],
+            duration: 1380,
             ease: "outCubic",
           },
           "ENTER+=120"
         )
-        // 8. Anime.js svg.createDrawable symmetrical stroke conjuring across all sacred polygons & rings
+        // 7. Anime.js svg.createDrawable symmetrical conjuring across all sacred geometry
         .add(
           mandalaDrawables,
           {
             draw: ["0.5 0.5", "0 1"],
             duration: 780,
-            delay: stagger(26),
+            delay: stagger(24),
             ease: "outQuart",
           },
           "ENTER+=140"
         )
-        // 9. Sequential perimeter arcane rune ignition (36 runes lighting up clockwise!)
+        // 8. Sequential perimeter ignition of 36 arcane runes clockwise
         .add(
           ".eldritch-rune",
           {
-            opacity: [0, 0.92],
-            scale: [0.55, 1],
-            duration: 380,
+            opacity: [0, 0.94],
+            scale: [0.5, 1],
+            duration: 360,
             delay: stagger(13, { from: "first" }),
             ease: "outBack",
           },
-          "ENTER+=220"
+          "ENTER+=210"
         )
-        // 10. Golden Sling-Ring ember sparks showering outward around the mandala rim
+        // 9. Orbiting golden ember sparks bursting outward around the mandala rim
         .add(
           ".eldritch-spark",
           {
             opacity: [
-              { to: 0.95, duration: 280, ease: "outSine" },
-              { to: 0.4, duration: 640, ease: "inOutQuad" },
+              { to: 0.96, duration: 280, ease: "outSine" },
+              { to: 0.42, duration: 640, ease: "inOutQuad" },
             ],
             r: [
               {
@@ -517,82 +625,95 @@ function AnimeSceneOverlay({
               ELDRITCH_SPARKS[(idx ?? 0) % ELDRITCH_SPARKS.length].dx,
             translateY: (_el, idx) =>
               ELDRITCH_SPARKS[(idx ?? 0) % ELDRITCH_SPARKS.length].dy,
-            duration: 920,
+            duration: 900,
             delay: stagger(18, { from: "center" }),
             ease: "outQuart",
           },
-          "ENTER+=240"
+          "ENTER+=230"
         )
-        // 11. Monospace eyebrow fade-in + Anime.js glyph scramble resolve
+        // 10. Monospace eyebrow scramble + title optical unblur + center-out stagger
         .add(
           ".anime-eyebrow-wrap",
           {
             opacity: [0, 1],
             y: [10, 0],
-            duration: 460,
+            duration: 440,
             ease: "outCubic",
           },
-          "ENTER+=260"
+          "ENTER+=250"
         )
         .add(
           scrambleProxy,
           {
             progress: [0, 1],
-            duration: 540,
+            duration: 520,
             ease: "outCubic",
             onUpdate: applyScramble,
           },
-          "ENTER+=260"
+          "ENTER+=250"
         )
-        // 12. Optical blur-to-focus + center-out character stagger (animejs-v4-logo-animation)
         .add(
           blurProxy,
           {
             amount: [11, 0],
-            duration: 600,
+            duration: 580,
             ease: "outQuart",
             onUpdate: applyBlur,
           },
-          "ENTER+=300"
+          "ENTER+=280"
         )
         .add(
           ".anime-title-char",
           {
             opacity: [0, 1],
-            y: [24, 0],
-            scale: [0.86, 1],
-            duration: 680,
-            delay: stagger(36, { from: "center" }),
+            y: [22, 0],
+            scale: [0.87, 1],
+            duration: 640,
+            delay: stagger(34, { from: "center" }),
             ease: "outExpo",
           },
-          "ENTER+=300"
+          "ENTER+=280"
         )
-        // 13. Signature golden filigree hairline drawn from center outward
         .add(
           dividerDrawable,
           {
             draw: ["0.5 0.5", "0 1"],
-            duration: 700,
+            duration: 680,
             ease: "outQuart",
           },
-          "ENTER+=340"
+          "ENTER+=330"
         )
-        // 14. SWITCH: synced scroll jump at 100% opaque coverage (zero flicker)
+        // 11. HyperFrames light-sweep-pass: warm diagonal key light glides across the dead-still title HOLD
+        .add(
+          portalProxy,
+          {
+            sweep: [-0.45, 1.55],
+            duration: 780,
+            ease: "inOutSine",
+          },
+          "ENTER+=760"
+        )
+        // 12. SWITCH: synced scroll jump at 100% opaque coverage + stage incoming camera depth
         .label("SWITCH", 960)
         .call(() => {
           onScrollJumpRef.current(transition.sectionId);
+          // Re-anchor camera origin at the new viewport center and stage incoming depth pull
+          syncCameraOrigin();
+          cameraProxy.scale = 1.038;
+          cameraProxy.blur = 5.5;
+          applyCamera();
         }, "SWITCH")
-        // 15. EXIT after a serene 340ms hold so the Eldritch mandala shines in full glory
-        .label("EXIT", 1300)
+        // 13. EXIT after a clean ~380ms dead-still title HOLD (45% shorter, accelerating cleanly per HyperFrames motion.md)
+        .label("EXIT", 1340)
         .add(
           ".anime-title-char",
           {
             opacity: 0,
-            y: -18,
-            scale: 0.94,
-            duration: 420,
-            delay: stagger(20, { from: "center" }),
-            ease: "inOutCubic",
+            y: -16,
+            scale: 0.95,
+            duration: 320,
+            delay: stagger(16, { from: "center" }),
+            ease: "inCubic",
           },
           "EXIT"
         )
@@ -600,8 +721,8 @@ function AnimeSceneOverlay({
           blurProxy,
           {
             amount: 7,
-            duration: 400,
-            ease: "inOutQuad",
+            duration: 320,
+            ease: "inQuad",
             onUpdate: applyBlur,
           },
           "EXIT"
@@ -611,8 +732,8 @@ function AnimeSceneOverlay({
           {
             opacity: 0,
             y: -10,
-            duration: 320,
-            ease: "inOutQuad",
+            duration: 260,
+            ease: "inQuad",
           },
           "EXIT"
         )
@@ -620,17 +741,17 @@ function AnimeSceneOverlay({
           dividerDrawable,
           {
             draw: "1 1",
-            duration: 420,
-            ease: "inOutQuart",
+            duration: 320,
+            ease: "inQuart",
           },
-          "EXIT+=30"
+          "EXIT+=20"
         )
-        // Counter-spin acceleration + stroke un-draw as the spell dissolves into golden light
+        // Mandala accelerates in counter-rotation as strokes un-draw cleanly into golden light
         .add(
           ".eldritch-layer-outer",
           {
-            rotate: 42,
-            duration: 640,
+            rotate: 44,
+            duration: 540,
             ease: "inCubic",
           },
           "EXIT"
@@ -638,8 +759,8 @@ function AnimeSceneOverlay({
         .add(
           ".eldritch-layer-octagram",
           {
-            rotate: -40,
-            duration: 640,
+            rotate: -42,
+            duration: 540,
             ease: "inCubic",
           },
           "EXIT"
@@ -647,8 +768,8 @@ function AnimeSceneOverlay({
         .add(
           ".eldritch-layer-mid",
           {
-            rotate: 46,
-            duration: 640,
+            rotate: 48,
+            duration: 540,
             ease: "inCubic",
           },
           "EXIT"
@@ -657,9 +778,9 @@ function AnimeSceneOverlay({
           ".eldritch-rune",
           {
             opacity: 0,
-            scale: 0.45,
-            duration: 340,
-            delay: stagger(8, { from: "last" }),
+            scale: 0.4,
+            duration: 260,
+            delay: stagger(6, { from: "last" }),
             ease: "inQuad",
           },
           "EXIT"
@@ -668,79 +789,88 @@ function AnimeSceneOverlay({
           mandalaDrawables,
           {
             draw: "1 1",
-            duration: 560,
-            delay: stagger(16, { from: "last" }),
-            ease: "inOutQuart",
+            duration: 460,
+            delay: stagger(12, { from: "last" }),
+            ease: "inQuart",
           },
-          "EXIT+=30"
+          "EXIT+=20"
         )
         .add(
           ".eldritch-spark",
           {
             opacity: 0,
             r: 0,
-            duration: 420,
+            duration: 340,
             ease: "inQuad",
           },
-          "EXIT+=40"
+          "EXIT+=30"
         )
         .add(
           ".eldritch-mandala-stage",
           {
-            scale: 1.18,
+            scale: 1.2,
             opacity: 0,
-            duration: 640,
-            ease: "inOutCubic",
+            duration: 520,
+            ease: "inCubic",
           },
-          "EXIT+=60"
+          "EXIT+=40"
         )
         .add(
           ".anime-grid-star",
           {
             r: 0,
             opacity: 0,
-            duration: 460,
-            delay: stagger(14, {
+            duration: 380,
+            delay: stagger(12, {
               grid: [GRID_COLS, GRID_ROWS],
               from: "center",
             }),
-            ease: "inOutQuad",
+            ease: "inQuad",
           },
-          "EXIT+=40"
+          "EXIT+=30"
         )
         .add(
           ".anime-ambient-veil",
           {
             opacity: 0,
-            duration: 360,
+            duration: 300,
             ease: "outQuad",
+          },
+          "EXIT+=90"
+        )
+        // 14. Center-out fiery WebGL Sling-Ring aperture bursts smoothly open
+        .add(
+          portalProxy,
+          {
+            revealNorm: [0, 1],
+            duration: 780,
+            ease: "inOutQuint",
           },
           "EXIT+=110"
         )
-        // 16. Center-out blazing Sling-Ring aperture opens smoothly to reveal destination section
         .add(
-          ".anime-reveal-mask",
+          ".anime-reveal-halo-fallback",
           {
-            r: [0, transition.revealMaxRadius],
-            duration: 860,
-            ease: "inOutQuint",
-          },
-          "EXIT+=140"
-        )
-        .add(
-          ".anime-reveal-halo",
-          {
-            r: [0, transition.revealMaxRadius],
             opacity: [
-              { to: 1, duration: 190, ease: "outSine" },
-              { to: 0.68, duration: 430, ease: "inOutQuad" },
-              { to: 0, duration: 240, ease: "inQuad" },
+              { to: 1, duration: 170, ease: "outSine" },
+              { to: 0.68, duration: 380, ease: "inOutQuad" },
+              { to: 0, duration: 230, ease: "inQuad" },
             ],
-            strokeWidth: [1.6, 3.6, 0.45],
-            duration: 860,
-            ease: "inOutQuint",
+            duration: 780,
           },
-          "EXIT+=140"
+          "EXIT+=110"
+        )
+        // 15. HyperFrames optical landing: incoming section settles from scale 1.038 + blur into razor-sharp rest (outExpo)
+        .add(
+          cameraProxy,
+          {
+            scale: [1.038, 1],
+            blur: [5.5, 0],
+            duration: 680,
+            ease: "outExpo",
+            onUpdate: applyCamera,
+          },
+          "EXIT+=160"
         );
     });
 
@@ -749,6 +879,7 @@ function AnimeSceneOverlay({
     return () => {
       scope.revert();
       scopeRef.current = null;
+      resetMainCamera();
     };
   }, [eyebrowText, transition]);
 
@@ -762,9 +893,21 @@ function AnimeSceneOverlay({
       aria-hidden="true"
     >
       {/* Subtle Ambient Dimming Veil */}
-      <div className="anime-ambient-veil absolute inset-0 bg-[#04050d]/45 backdrop-blur-[5px] opacity-0" />
+      <div className="anime-ambient-veil absolute inset-0 bg-[#04050d]/42 backdrop-blur-[5px] opacity-0" />
 
-      {/* Fullscreen Masked Cosmic Portal + 13x7 Anime.js Constellation Grid */}
+      {/* HyperFrames-Inspired Real-Time WebGL GLSL Fiery Sling-Ring Portal Shader */}
+      <EldritchPortalShader
+        ref={shaderRef}
+        vw={transition.vw}
+        vh={transition.vh}
+        originX={transition.originX}
+        originY={transition.originY}
+        coverMaxDist={transition.coverMaxDist}
+        revealMaxDist={transition.revealMaxDist}
+        onWebGLStatus={setWebglReady}
+      />
+
+      {/* Synchronized SVG Layer: Masked 13x7 Anime.js Constellation Grid + Graceful Non-WebGL Fallback */}
       <svg
         width={transition.vw}
         height={transition.vh}
@@ -772,45 +915,18 @@ function AnimeSceneOverlay({
         className="absolute inset-0 h-full w-full block"
       >
         <defs>
-          <radialGradient id="animeCosmosBg" cx="50%" cy="48%" r="74%">
+          <radialGradient id="animeCosmosBgFallback" cx="50%" cy="48%" r="74%">
             <stop offset="0%" stopColor="#1c1412" />
             <stop offset="38%" stopColor="#0c0c1d" />
             <stop offset="100%" stopColor="#04050e" />
           </radialGradient>
 
-          <radialGradient id="eldritchSanctumGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.28" />
-            <stop offset="42%" stopColor="#ea580c" stopOpacity="0.14" />
-            <stop offset="72%" stopColor="#7c6cff" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#050610" stopOpacity="0" />
-          </radialGradient>
-
-          <radialGradient id="cosmicOuterAura" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#7c6cff" stopOpacity="0.16" />
-            <stop offset="55%" stopColor="#f97316" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#050610" stopOpacity="0" />
-          </radialGradient>
-
-          <linearGradient id="slingRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="slingRingGradFallback" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#fef3c7" />
             <stop offset="35%" stopColor="#fbbf24" />
             <stop offset="70%" stopColor="#f97316" />
             <stop offset="100%" stopColor="#fde68a" />
           </linearGradient>
-
-          <filter
-            id="slingRingGlow"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-          >
-            <feGaussianBlur stdDeviation="3.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
 
           <mask id="animePortalMask" maskUnits="userSpaceOnUse">
             <rect
@@ -837,33 +953,16 @@ function AnimeSceneOverlay({
           </mask>
         </defs>
 
-        {/* Masked Midnight Space + Warm Eldritch Sanctum Aura + Staggered Constellation Grid */}
         <g mask="url(#animePortalMask)">
-          <rect
-            x="0"
-            y="0"
-            width={transition.vw}
-            height={transition.vh}
-            fill="url(#animeCosmosBg)"
-          />
-          <ellipse
-            className="anime-nebula-glow"
-            cx={cx}
-            cy={cy}
-            rx={Math.max(260, Math.min(transition.vw, transition.vh) * 0.44)}
-            ry={Math.max(240, Math.min(transition.vw, transition.vh) * 0.42)}
-            fill="url(#eldritchSanctumGlow)"
-            opacity="0"
-          />
-          <ellipse
-            className="anime-nebula-glow"
-            cx={cx + transition.vw * 0.16}
-            cy={cy - transition.vh * 0.14}
-            rx={Math.max(220, transition.vw * 0.3)}
-            ry={Math.max(180, transition.vh * 0.28)}
-            fill="url(#cosmicOuterAura)"
-            opacity="0"
-          />
+          {!webglReady && (
+            <rect
+              x="0"
+              y="0"
+              width={transition.vw}
+              height={transition.vh}
+              fill="url(#animeCosmosBgFallback)"
+            />
+          )}
 
           {/* 13x7 Starlight Grid Staggered Radially from Clicked Header Tab */}
           <g>
@@ -882,29 +981,31 @@ function AnimeSceneOverlay({
           </g>
         </g>
 
-        {/* Blazing Sling-Ring Wavefront Halos */}
-        <circle
-          className="anime-cover-halo"
-          cx={transition.originX}
-          cy={transition.originY}
-          r="0"
-          fill="none"
-          stroke="url(#slingRingGrad)"
-          strokeWidth="3.5"
-          filter="url(#slingRingGlow)"
-          opacity="0"
-        />
-        <circle
-          className="anime-reveal-halo"
-          cx={cx}
-          cy={cy}
-          r="0"
-          fill="none"
-          stroke="url(#slingRingGrad)"
-          strokeWidth="2.8"
-          filter="url(#slingRingGlow)"
-          opacity="0"
-        />
+        {/* Non-WebGL Fallback Wavefront Rings */}
+        {!webglReady && (
+          <>
+            <circle
+              className="anime-cover-halo-fallback"
+              cx={transition.originX}
+              cy={transition.originY}
+              r="0"
+              fill="none"
+              stroke="url(#slingRingGradFallback)"
+              strokeWidth="3.2"
+              opacity="0"
+            />
+            <circle
+              className="anime-reveal-halo-fallback"
+              cx={cx}
+              cy={cy}
+              r="0"
+              fill="none"
+              stroke="url(#slingRingGradFallback)"
+              strokeWidth="2.6"
+              opacity="0"
+            />
+          </>
+        )}
       </svg>
 
       {/* Centered Doctor Strange Eldritch Tao Mandala + Editorial Typography */}
@@ -912,7 +1013,7 @@ function AnimeSceneOverlay({
         <div className="eldritch-mandala-stage pointer-events-none absolute flex items-center justify-center opacity-0">
           <svg
             viewBox="-275 -275 550 550"
-            className="h-[370px] w-[370px] sm:h-[545px] sm:w-[545px] overflow-visible"
+            className="h-[370px] w-[370px] sm:h-[550px] sm:w-[550px] overflow-visible"
             fill="none"
           >
             <defs>
@@ -977,7 +1078,6 @@ function AnimeSceneOverlay({
                   strokeWidth="1.05"
                   strokeLinecap="round"
                 />
-                {/* Fine dotted outer energy aura */}
                 <circle
                   cx="0"
                   cy="0"
@@ -988,7 +1088,6 @@ function AnimeSceneOverlay({
                   strokeDasharray="2 8"
                 />
 
-                {/* 12 Radial Band Dividers & Outer Satellite Dots */}
                 {OUTER_SPOKES.map((spoke) => (
                   <g key={spoke.id}>
                     <line
@@ -1010,7 +1109,7 @@ function AnimeSceneOverlay({
                   </g>
                 ))}
 
-                {/* 36 Procedural Arcane Eldritch Runes Igniting Around Perimeter */}
+                {/* 36 Procedural Arcane Eldritch Runes Igniting Clockwise */}
                 {OUTER_RUNES.map((rune) => (
                   <g
                     key={rune.id}
@@ -1066,7 +1165,6 @@ function AnimeSceneOverlay({
                   opacity="0.78"
                 />
 
-                {/* 8 Corner Mini Satellite Magic Circles at Every Octagram Vertex */}
                 {OCTAGRAM_VERTICES.map((v) => (
                   <g key={v.id} transform={`translate(${v.x}, ${v.y})`}>
                     <circle
@@ -1111,7 +1209,6 @@ function AnimeSceneOverlay({
                   opacity="0.62"
                 />
 
-                {/* 12 Arcane Energy Arcs inside the middle channel */}
                 {MID_ARC_SEGMENTS.map((seg) => (
                   <path
                     key={seg.id}
@@ -1124,7 +1221,6 @@ function AnimeSceneOverlay({
                   />
                 ))}
 
-                {/* 24 Fine Astrolabe Compass Ticks */}
                 {MID_TICKS.map((t) => (
                   <line
                     key={t.id}
@@ -1138,7 +1234,6 @@ function AnimeSceneOverlay({
                   />
                 ))}
 
-                {/* Sacred Dual Interlocking Triangles (Subtle Filigree Behind Outer Text) */}
                 <polygon
                   className="eldritch-drawable"
                   points={HEXAGRAM_TRI_A}
@@ -1191,7 +1286,7 @@ function AnimeSceneOverlay({
           </svg>
         </div>
 
-        {/* Center Editorial Title Lockup framed inside the Eldritch Sanctum */}
+        {/* Center Editorial Title Lockup — Dead-Still on HOLD per HyperFrames motion.md */}
         <div className="relative z-10 flex flex-col items-center text-center">
           <div className="anime-eyebrow-wrap opacity-0">
             <span className="anime-eyebrow-text font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.38em] text-[#fde68a]/95 drop-shadow-[0_0_12px_rgba(251,191,36,0.45)]">
@@ -1201,7 +1296,7 @@ function AnimeSceneOverlay({
 
           <div className="anime-title-blur-wrap mt-3 will-change-[filter]">
             <span
-              className="inline-flex flex-wrap items-center justify-center font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-white drop-shadow-[0_4px_28px_rgba(251,191,36,0.42)]"
+              className="inline-flex flex-wrap items-center justify-center font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-white drop-shadow-[0_4px_28px_rgba(251,191,36,0.44)]"
               style={{ fontFamily: "var(--font-swash-mixed)" }}
             >
               {titleChars.map((ch, idx) => (
@@ -1396,6 +1491,17 @@ export function SceneTransitionProvider({
       const coverMaxRadius = Math.ceil(Math.hypot(maxDx, maxDy) + 64);
       const revealMaxRadius = Math.ceil(Math.hypot(vw / 2, vh / 2) + 64);
 
+      // Aspect-corrected WebGL shader distances matching fragment shader space
+      const aspect = vw / Math.max(1, vh);
+      const oxNorm = originX / Math.max(1, vw);
+      const oyNorm = 1.0 - originY / Math.max(1, vh);
+      const coverMaxDist =
+        Math.hypot(
+          Math.max(oxNorm, 1 - oxNorm) * aspect,
+          Math.max(oyNorm, 1 - oyNorm)
+        ) + 0.14;
+      const revealMaxDist = Math.hypot(0.5 * aspect, 0.5) + 0.16;
+
       const col = Math.min(
         GRID_COLS - 1,
         Math.max(0, Math.round((originX / Math.max(1, vw)) * (GRID_COLS - 1)))
@@ -1419,6 +1525,8 @@ export function SceneTransitionProvider({
         originY,
         coverMaxRadius,
         revealMaxRadius,
+        coverMaxDist,
+        revealMaxDist,
         originGridIndex,
       });
     },
