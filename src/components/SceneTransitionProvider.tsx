@@ -31,13 +31,13 @@ export function useSceneTransition() {
 }
 
 const SECTION_META: Record<string, { code: string; title: string }> = {
-  home: { code: "SCENE 00", title: "PORTFOLIO" },
-  about: { code: "SCENE 01", title: "ABOUT ME" },
-  journey: { code: "SCENE 02", title: "JOURNEY" },
-  portfolio: { code: "SCENE 03", title: "PORTFOLIO" },
-  gallery: { code: "SCENE 04", title: "GALLERY" },
-  music: { code: "SCENE 05", title: "SPOTIFY & VIBES" },
-  contact: { code: "SCENE 06", title: "CONTACT" },
+  home: { code: "00", title: "Portfolio" },
+  about: { code: "01", title: "About Me" },
+  journey: { code: "02", title: "Hành Trình" },
+  portfolio: { code: "03", title: "Portfolio" },
+  gallery: { code: "04", title: "Khoảnh Khắc" },
+  music: { code: "05", title: "Spotify & Đam Mê" },
+  contact: { code: "06", title: "Liên Hệ" },
 };
 
 const TRACKED_SECTIONS = [
@@ -48,16 +48,6 @@ const TRACKED_SECTIONS = [
   "gallery",
   "music",
   "contact",
-];
-
-// 6 symmetric center-out staggered cosmic shutter blades
-const SHUTTER_BLADES = [
-  { idx: 0, delay: 0.09 },
-  { idx: 1, delay: 0.045 },
-  { idx: 2, delay: 0 },
-  { idx: 3, delay: 0 },
-  { idx: 4, delay: 0.045 },
-  { idx: 5, delay: 0.09 },
 ];
 
 export function SceneTransitionProvider({
@@ -98,7 +88,7 @@ export function SceneTransitionProvider({
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.95,
@@ -180,10 +170,10 @@ export function SceneTransitionProvider({
       animatingRef.current = true;
 
       const meta = SECTION_META[sectionId] ?? {
-        code: "SCENE",
-        title: sectionId.toUpperCase(),
+        code: "00",
+        title: customLabel || sectionId,
       };
-      const label = customLabel || meta.title;
+      const label = meta.title;
 
       setTransitionState({
         active: true,
@@ -193,7 +183,7 @@ export function SceneTransitionProvider({
       });
       lenisRef.current?.stop();
 
-      // Switch viewport cleanly behind opaque cosmic shutter
+      // Slow, silky wave covers the viewport (~820ms) + gentle hold (~320ms)
       window.setTimeout(() => {
         const offset = sectionId === "home" ? 0 : -88;
         const top = Math.max(
@@ -203,29 +193,30 @@ export function SceneTransitionProvider({
         window.scrollTo({ top, behavior: "auto" });
         setActiveSection(sectionId);
 
-        setTransitionState({
-          active: true,
-          phase: "reveal",
-          code: meta.code,
-          label,
-        });
-
         window.setTimeout(() => {
           setTransitionState({
-            active: false,
-            phase: "cover",
-            code: "",
-            label: "",
+            active: true,
+            phase: "reveal",
+            code: meta.code,
+            label,
           });
-          lenisRef.current?.start();
-          animatingRef.current = false;
-        }, 620);
-      }, 540);
+
+          // Smooth curved exit lift (~920ms)
+          window.setTimeout(() => {
+            setTransitionState({
+              active: false,
+              phase: "cover",
+              code: "",
+              label: "",
+            });
+            lenisRef.current?.start();
+            animatingRef.current = false;
+          }, 920);
+        }, 280);
+      }, 840);
     },
     []
   );
-
-  const letters = transitionState.label.split("");
 
   return (
     <SceneTransitionContext.Provider
@@ -233,131 +224,155 @@ export function SceneTransitionProvider({
     >
       {children}
 
-      {/* Upgraded Cinematic Header Scene Transition: 6-Blade Cosmic Shutter + Prismatic Flare + Split-Letter Reveal */}
+      {/* Slow, Fluid Curved Silk Wave Veil Transition (Zero Harsh Strips) */}
       <AnimatePresence>
         {transitionState.active && (
           <div
-            className="fixed inset-0 z-[120] pointer-events-none flex overflow-hidden"
+            className="fixed inset-0 z-[120] pointer-events-none overflow-hidden"
             aria-hidden="true"
           >
-            {SHUTTER_BLADES.map(({ idx, delay }) => {
-              const fromBottom = idx % 2 === 0;
-              return (
+            {/* Soft Ambient Dimming Backdrop */}
+            <motion.div
+              className="absolute inset-0 bg-[#04060e]/50 backdrop-blur-[6px]"
+              initial={{ opacity: 0 }}
+              animate={{
+                opacity: transitionState.phase === "cover" ? 1 : 0,
+              }}
+              transition={{ duration: 0.72, ease: [0.4, 0, 0.2, 1] }}
+            />
+
+            {/* Single Seamless Silk Curved Wave Curtain */}
+            <motion.div
+              className="absolute inset-0 will-change-transform"
+              initial={{ y: "118vh" }}
+              animate={{
+                y: transitionState.phase === "cover" ? "0vh" : "-118vh",
+              }}
+              transition={{
+                duration: transitionState.phase === "cover" ? 0.84 : 0.9,
+                ease:
+                  transitionState.phase === "cover"
+                    ? [0.22, 1, 0.36, 1]
+                    : [0.65, 0, 0.2, 1],
+              }}
+            >
+              {/* Smooth Sculpted Top Leading Wave Crest */}
+              <svg
+                viewBox="0 0 1440 160"
+                preserveAspectRatio="none"
+                className="absolute -top-[14vh] left-0 h-[14.5vh] w-full block"
+              >
+                <defs>
+                  <linearGradient id="silkCrestGlow" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#7c6cff" stopOpacity="0" />
+                    <stop offset="28%" stopColor="#7c6cff" stopOpacity="0.8" />
+                    <stop offset="50%" stopColor="#5eead4" stopOpacity="0.95" />
+                    <stop offset="72%" stopColor="#f472b6" stopOpacity="0.7" />
+                    <stop offset="100%" stopColor="#7c6cff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,160 Q720,0 1440,160 L1440,160 L0,160 Z"
+                  fill="#060916"
+                />
+                <path
+                  d="M0,158 Q720,-2 1440,158"
+                  fill="none"
+                  stroke="url(#silkCrestGlow)"
+                  strokeWidth="3"
+                />
+              </svg>
+
+              {/* Main Deep Milky-Way Velvet Veil Body */}
+              <div
+                className="relative h-full w-full flex flex-col items-center justify-center px-6 overflow-hidden"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 900px 520px at 50% 48%, #121738 0%, #070b1c 52%, #050712 100%)",
+                }}
+              >
+                {/* Soft Breathing Aurora Cloud */}
                 <motion.div
-                  key={idx}
-                  className="relative flex-1 h-full border-r border-white/[0.04] last:border-r-0 overflow-hidden"
+                  initial={{ scale: 0.78, opacity: 0 }}
+                  animate={
+                    transitionState.phase === "cover"
+                      ? { scale: 1.08, opacity: 0.85 }
+                      : { scale: 1.25, opacity: 0 }
+                  }
+                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute h-[420px] w-[560px] rounded-full blur-[95px]"
                   style={{
                     background:
-                      idx % 2 === 0
-                        ? "linear-gradient(180deg, #04060f 0%, #0d1230 50%, #04060f 100%)"
-                        : "linear-gradient(180deg, #060918 0%, #14193c 50%, #050712 100%)",
+                      "radial-gradient(circle, rgba(124,108,255,0.34) 0%, rgba(43,230,200,0.2) 48%, rgba(255,93,143,0.12) 72%, transparent 100%)",
                   }}
-                  initial={{ y: fromBottom ? "105%" : "-105%" }}
-                  animate={{
-                    y:
-                      transitionState.phase === "cover"
-                        ? "0%"
-                        : fromBottom
-                          ? "-105%"
-                          : "105%",
-                  }}
+                />
+
+                {/* Graceful Editorial Title Blur-to-Focus Reveal */}
+                <motion.div
+                  initial={{ opacity: 0, y: 26, filter: "blur(10px)" }}
+                  animate={
+                    transitionState.phase === "cover"
+                      ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                      : { opacity: 0, y: -24, filter: "blur(8px)" }
+                  }
                   transition={{
-                    duration: 0.46,
-                    delay,
-                    ease: [0.77, 0, 0.175, 1],
+                    duration: 0.56,
+                    delay: transitionState.phase === "cover" ? 0.18 : 0,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
+                  className="relative z-10 flex flex-col items-center text-center"
                 >
-                  {/* Leading Neon Horizon Beam */}
-                  <div
-                    className={`absolute inset-x-0 h-[3px] ${
-                      fromBottom ? "top-0" : "bottom-0"
-                    }`}
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-[0.38em] text-[#5eead4]/85">
+                    {transitionState.code} · ĐỖ TIẾN ĐẠT
+                  </span>
+
+                  <span
+                    className="mt-3 italic font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-milky-shimmer drop-shadow-[0_10px_35px_rgba(124,108,255,0.45)]"
+                    style={{ fontFamily: "var(--font-editorial)" }}
+                  >
+                    {transitionState.label}
+                  </span>
+
+                  {/* Delicate Expanding Starlight Hairline */}
+                  <motion.div
+                    initial={{ scaleX: 0, opacity: 0 }}
+                    animate={
+                      transitionState.phase === "cover"
+                        ? { scaleX: 1, opacity: 0.9 }
+                        : { scaleX: 0.3, opacity: 0 }
+                    }
+                    transition={{
+                      duration: 0.65,
+                      delay: transitionState.phase === "cover" ? 0.22 : 0,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="mt-5 h-[1.5px] w-40 sm:w-56 origin-center rounded-full"
                     style={{
                       background:
-                        "linear-gradient(90deg, #7c6cff 0%, #2be6c8 50%, #ff5d8f 100%)",
-                      boxShadow:
-                        "0 0 26px 4px rgba(43, 230, 200, 0.72), 0 0 52px 8px rgba(124, 108, 255, 0.55)",
+                        "linear-gradient(90deg, transparent, #7c6cff 25%, #5eead4 55%, #f472b6 80%, transparent)",
                     }}
                   />
                 </motion.div>
-              );
-            })}
-
-            {/* Prismatic Central Aurora Ring + Horizontal Light Beam */}
-            <motion.div
-              className="absolute inset-0 flex items-center justify-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: transitionState.phase === "cover" ? 1 : 0 }}
-              transition={{ duration: 0.25 }}
-            >
-              <motion.div
-                initial={{ scale: 0.4, opacity: 0 }}
-                animate={
-                  transitionState.phase === "cover"
-                    ? { scale: 1.15, opacity: 0.9 }
-                    : { scale: 1.6, opacity: 0 }
-                }
-                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                className="h-[340px] w-[340px] rounded-full blur-[70px]"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(124,108,255,0.45), rgba(43,230,200,0.28) 50%, transparent 72%)",
-                }}
-              />
-              <motion.div
-                initial={{ scaleX: 0, opacity: 0 }}
-                animate={
-                  transitionState.phase === "cover"
-                    ? { scaleX: 1, opacity: 0.95 }
-                    : { scaleX: 1.3, opacity: 0 }
-                }
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute h-[1.5px] w-[62vw] max-w-[680px]"
-                style={{
-                  background:
-                    "linear-gradient(90deg, transparent, #7c6cff 25%, #ffffff 50%, #2be6c8 75%, transparent)",
-                  boxShadow: "0 0 20px rgba(43,230,200,0.8)",
-                }}
-              />
-            </motion.div>
-
-            {/* Split-Letter Kinetic 3D Title Overlay */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
-              <motion.span
-                initial={{ opacity: 0, y: 12, letterSpacing: "0.5em" }}
-                animate={
-                  transitionState.phase === "cover"
-                    ? { opacity: 1, y: 0, letterSpacing: "0.34em" }
-                    : { opacity: 0, y: -12, letterSpacing: "0.55em" }
-                }
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="mb-3 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1 font-mono text-[10.5px] font-bold uppercase text-[#5eead4] backdrop-blur-md"
-              >
-                {transitionState.code} · ĐỖ TIẾN ĐẠT
-              </motion.span>
-
-              <div className="flex flex-wrap justify-center overflow-hidden py-1">
-                {letters.map((char, idx) => (
-                  <motion.span
-                    key={`${transitionState.label}-${idx}`}
-                    initial={{ y: 48, opacity: 0, rotateX: 55 }}
-                    animate={
-                      transitionState.phase === "cover"
-                        ? { y: 0, opacity: 1, rotateX: 0 }
-                        : { y: -44, opacity: 0, rotateX: -45 }
-                    }
-                    transition={{
-                      duration: 0.34,
-                      delay: 0.08 + idx * 0.022,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="inline-block font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_0_28px_rgba(124,108,255,0.65)]"
-                  >
-                    {char === " " ? "\u00A0" : char}
-                  </motion.span>
-                ))}
               </div>
-            </div>
+
+              {/* Smooth Sculpted Bottom Trailing Wave Arc */}
+              <svg
+                viewBox="0 0 1440 160"
+                preserveAspectRatio="none"
+                className="absolute -bottom-[14vh] left-0 h-[14.5vh] w-full block"
+              >
+                <path
+                  d="M0,0 L1440,0 Q720,160 0,0 Z"
+                  fill="#050712"
+                />
+                <path
+                  d="M0,2 Q720,162 1440,2"
+                  fill="none"
+                  stroke="url(#silkCrestGlow)"
+                  strokeWidth="2.5"
+                />
+              </svg>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>
