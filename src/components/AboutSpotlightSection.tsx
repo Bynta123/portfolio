@@ -37,11 +37,8 @@ export function AboutSpotlightSection({
 }: AboutSpotlightSectionProps) {
   const { navigateToSection, showToast } = useSceneTransition();
 
-  // Rotating role index
   const [roleIdx, setRoleIdx] = useState(0);
-  // Session uptime
   const [uptime, setUptime] = useState("00:00:00");
-  // Portrait spotlight interactive state
   const [selectedPortraitIdx, setSelectedPortraitIdx] = useState(0);
   const [spotlightActive, setSpotlightActive] = useState(false);
   const [spotPos, setSpotPos] = useState({ x: 50, y: 42 });
@@ -94,7 +91,6 @@ export function AboutSpotlightSection({
   };
 
   const activePortrait = PORTRAITS[selectedPortraitIdx];
-  // Reveal alter-ego portrait under the spotlight lens (crimson spotlight when viewing other photos, studio chair when viewing spotlight!)
   const revealPortrait =
     activePortrait.id === "spotlight" ? PORTRAITS[0] : PORTRAITS[1];
 
@@ -105,11 +101,10 @@ export function AboutSpotlightSection({
       id="about"
       className="relative topo-dark py-24 sm:py-32 px-4 sm:px-6 overflow-hidden"
     >
-      {/* Subtle Ambient Accent Orbs */}
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[320px] w-[720px] rounded-full bg-[#7c6cff]/10 blur-[130px]" />
 
       <div className="mx-auto max-w-6xl">
-        {/* Giant Video-Style Section Header Reveal */}
+        {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -126,7 +121,6 @@ export function AboutSpotlightSection({
           </h2>
         </motion.div>
 
-        {/* 3-Column Editorial Stage (Video Layout Elevated to Awwwards Bento!) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* LEFT COLUMN: Identity, Role Kinetic Swap & CTA */}
           <motion.div
@@ -147,7 +141,6 @@ export function AboutSpotlightSection({
               </h3>
             </div>
 
-            {/* Animated Role Switcher */}
             <div className="h-7 overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.p
@@ -163,7 +156,6 @@ export function AboutSpotlightSection({
               </AnimatePresence>
             </div>
 
-            {/* Metadata Pills */}
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
                 <GraduationCap className="h-3.5 w-3.5 text-[#7c6cff]" />
@@ -179,7 +171,6 @@ export function AboutSpotlightSection({
               </span>
             </div>
 
-            {/* Live Vibe Coding Uptime Chip */}
             <div className="inline-flex items-center gap-2 rounded-full border border-dashed border-white/15 bg-white/[0.025] px-3.5 py-2 font-mono text-[11px] text-slate-400">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>
@@ -188,7 +179,6 @@ export function AboutSpotlightSection({
               </span>
             </div>
 
-            {/* Magnetic Action Buttons */}
             <div className="flex flex-wrap gap-3 pt-1">
               <button
                 type="button"
@@ -208,7 +198,7 @@ export function AboutSpotlightSection({
             </div>
           </motion.div>
 
-          {/* CENTER COLUMN: Interactive Dual-Layer Spotlight Portrait (Signature Video Effect!) */}
+          {/* CENTER COLUMN: Clean Unobstructed Interactive Dual-Layer Spotlight Portrait */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 24 }}
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
@@ -227,10 +217,10 @@ export function AboutSpotlightSection({
                   ? "transform 0.1s ease-out"
                   : "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="relative w-full max-w-[340px] aspect-[3/4] rounded-[30px] p-[2px] bg-gradient-to-b from-white/25 via-[#7c6cff]/40 to-[#2be6c8]/40 shadow-[0_35px_90px_-20px_rgba(0,0,0,0.9),0_0_55px_-18px_rgba(124,108,255,0.4)] cursor-crosshair select-none touch-none"
+              className="relative w-full max-w-[335px] aspect-[3/4] rounded-[30px] p-[2px] bg-gradient-to-b from-white/25 via-[#7c6cff]/40 to-[#2be6c8]/40 shadow-[0_35px_90px_-20px_rgba(0,0,0,0.9),0_0_55px_-18px_rgba(124,108,255,0.4)] cursor-crosshair select-none touch-none"
             >
               <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-[#0a0e1b]">
-                {/* Base Layer Portrait */}
+                {/* Base Layer Portrait — 100% Clean, Zero Text Overlays */}
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activePortrait.id}
@@ -242,7 +232,7 @@ export function AboutSpotlightSection({
                   >
                     <Image
                       src={activePortrait.src}
-                      alt={activePortrait.title}
+                      alt={activePortrait.alt}
                       fill
                       sizes="(max-width: 768px) 320px, 350px"
                       className="object-cover object-top"
@@ -250,7 +240,7 @@ export function AboutSpotlightSection({
                   </motion.div>
                 </AnimatePresence>
 
-                {/* Hidden Alter-Ego Spotlight Layer (Revealed inside Cursor Lens!) */}
+                {/* Hidden Alter-Ego Spotlight Reveal Layer on Hover */}
                 <div
                   className="pointer-events-none absolute inset-0 transition-[clip-path] duration-100 ease-out"
                   style={{
@@ -261,16 +251,15 @@ export function AboutSpotlightSection({
                 >
                   <Image
                     src={revealPortrait.src}
-                    alt={revealPortrait.title}
+                    alt={revealPortrait.alt}
                     fill
                     sizes="(max-width: 768px) 320px, 350px"
                     className="object-cover object-top scale-[1.03] saturate-125 contrast-105"
                   />
-                  {/* Warm spotlight rim glow */}
                   <div
                     className="absolute inset-0"
                     style={{
-                      background: `radial-gradient(circle 92px at ${spotPos.x}% ${spotPos.y}%, transparent 62%, rgba(255, 118, 86, 0.55) 95%, rgba(124,108,255,0.75) 100%)`,
+                      background: `radial-gradient(circle 92px at ${spotPos.x}% ${spotPos.y}%, transparent 62%, rgba(255, 118, 86, 0.5) 95%, rgba(124,108,255,0.7) 100%)`,
                     }}
                   />
                 </div>
@@ -284,30 +273,10 @@ export function AboutSpotlightSection({
                     opacity: spotlightActive ? 1 : 0,
                   }}
                 />
-
-                {/* Top Hint Pill */}
-                <div className="pointer-events-none absolute top-3.5 inset-x-3.5 flex items-center justify-between">
-                  <span className="rounded-full border border-white/15 bg-black/50 px-3 py-1 font-mono text-[10px] tracking-wider text-white/90 backdrop-blur-md">
-                    {activePortrait.tag}
-                  </span>
-                  <span className="rounded-full border border-[#2be6c8]/30 bg-black/55 px-2.5 py-1 font-mono text-[10px] text-[#2be6c8] backdrop-blur-md">
-                    {spotlightActive ? "SPOTLIGHT ON" : "RÊ CHUỘT SOI ẢNH"}
-                  </span>
-                </div>
-
-                {/* Bottom Caption */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#05070e] via-[#05070e]/70 to-transparent p-4 pt-12">
-                  <p className="text-xs font-semibold text-white">
-                    {activePortrait.title}
-                  </p>
-                  <p className="text-[11px] text-slate-300/80">
-                    {activePortrait.caption}
-                  </p>
-                </div>
               </div>
             </div>
 
-            {/* Interactive 4-Portrait Quick Switcher */}
+            {/* 4 Clean Thumbnail Switcher Buttons */}
             <div className="mt-4 flex items-center gap-2.5">
               {PORTRAITS.map((photo, idx) => {
                 const selected = idx === selectedPortraitIdx;
@@ -316,7 +285,7 @@ export function AboutSpotlightSection({
                     key={photo.id}
                     type="button"
                     onClick={() => setSelectedPortraitIdx(idx)}
-                    title={photo.title}
+                    aria-label={photo.alt}
                     className={`relative h-12 w-10 overflow-hidden rounded-xl border-2 transition-all duration-300 cursor-pointer ${
                       selected
                         ? "border-[#2be6c8] scale-110 shadow-[0_0_20px_rgba(43,230,200,0.5)]"
@@ -325,7 +294,7 @@ export function AboutSpotlightSection({
                   >
                     <Image
                       src={photo.src}
-                      alt={photo.title}
+                      alt={photo.alt}
                       fill
                       sizes="44px"
                       className="object-cover object-top"
@@ -393,7 +362,6 @@ export function AboutSpotlightSection({
                 </div>
               </div>
 
-              {/* Interactive 7-Day Daily Bar Chart */}
               {analytics.daily.length > 0 && (
                 <div className="mt-3.5 pt-3 border-t border-white/8">
                   <div className="flex items-end justify-between gap-2 h-16">
@@ -446,7 +414,7 @@ export function AboutSpotlightSection({
               )}
             </div>
 
-            {/* LIVE DISCORD RICH PRESENCE CARD (Preserving Tiến Đạt's Lanyard + Grux!) */}
+            {/* LIVE DISCORD RICH PRESENCE CARD */}
             <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 backdrop-blur-xl">
               <div className="flex items-center gap-3">
                 <div className="relative h-12 w-12 shrink-0">

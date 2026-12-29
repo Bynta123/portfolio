@@ -9,16 +9,13 @@ import {
 } from "framer-motion";
 import {
   ArrowRight,
-  BarChart3,
   ChevronLeft,
   ChevronRight,
   Code2,
   ExternalLink,
   FolderGit2,
   Github,
-  Radio,
   Sparkles,
-  Users,
   X,
 } from "lucide-react";
 import {
@@ -26,28 +23,24 @@ import {
   SKILL_GROUPS,
   type ProjectItem,
 } from "@/data/portfolio";
-import type { PortfolioAnalyticsState } from "@/hooks/usePortfolioAnalytics";
 
 interface PortfolioShowcaseSectionProps {
-  activeTab: "projects" | "skills" | "analytics";
-  onTabChange: (tab: "projects" | "skills" | "analytics") => void;
-  analytics: PortfolioAnalyticsState;
+  activeTab: "projects" | "skills";
+  onTabChange: (tab: "projects" | "skills") => void;
 }
 
 const TABS: {
-  id: "projects" | "skills" | "analytics";
+  id: "projects" | "skills";
   label: string;
   icon: typeof FolderGit2;
 }[] = [
   { id: "projects", label: "Dự án", icon: FolderGit2 },
   { id: "skills", label: "Kỹ năng & Stack", icon: Code2 },
-  { id: "analytics", label: "Thống kê 7 ngày", icon: BarChart3 },
 ];
 
 export function PortfolioShowcaseSection({
   activeTab,
   onTabChange,
-  analytics,
 }: PortfolioShowcaseSectionProps) {
   const transitionRef = useRef<HTMLDivElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -55,7 +48,6 @@ export function PortfolioShowcaseSection({
     null
   );
 
-  // Video Frames 00:25–00:27: Giant horizontal "PORTFOLIO" kinetic sweep & Dark -> Light morph!
   const { scrollYProgress } = useScroll({
     target: transitionRef,
     offset: ["start end", "end start"],
@@ -71,11 +63,9 @@ export function PortfolioShowcaseSection({
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
-  const maxDaily = Math.max(1, ...analytics.daily.map((d) => d.count));
-
   return (
     <div id="portfolio" className="relative">
-      {/* Dramatic Scroll-Driven Kinetic Typography Wipe: Dark -> Light */}
+      {/* Scroll-Driven Kinetic Typography Wipe: Dark -> Light */}
       <div
         ref={transitionRef}
         className="relative overflow-hidden bg-gradient-to-b from-[#05070e] via-[#0c1124] to-[#f4f6fb] py-20 sm:py-28 select-none"
@@ -96,10 +86,9 @@ export function PortfolioShowcaseSection({
         </motion.div>
       </div>
 
-      {/* Crisp Architectural Editorial Light Zone (Video Frames 00:28–00:33) */}
+      {/* Crisp Architectural Editorial Light Zone */}
       <section className="relative topo-light text-slate-900 pt-24 pb-16 sm:pt-28 sm:pb-24 px-4 sm:px-6 overflow-hidden">
         <div className="mx-auto max-w-6xl">
-          {/* Header + Segmented Pill Tabs */}
           <div className="flex flex-col items-center text-center mb-12">
             <span className="font-mono text-xs uppercase tracking-[0.26em] text-[#5b52ff] font-semibold">
               02 · Sản phẩm &amp; Năng lực
@@ -109,11 +98,11 @@ export function PortfolioShowcaseSection({
             </h2>
             <p className="mt-3 max-w-xl text-sm sm:text-base text-slate-600">
               Tổng hợp các dự án thực tế trên GitHub của{" "}
-              <strong className="text-slate-900">@Bynta123</strong>, bộ công
-              nghệ sử dụng và thống kê lượt khách tham quan trực tiếp 7 ngày.
+              <strong className="text-slate-900">@Bynta123</strong> cùng bộ công
+              nghệ mình thường xuyên sử dụng.
             </p>
 
-            {/* Video-Inspired Sliding Pill Tabs */}
+            {/* Clean 2-Tab Switcher (Redundant 7-Day Stats Tab Removed) */}
             <div className="mt-8 inline-flex flex-wrap justify-center gap-1.5 rounded-2xl bg-white/90 p-1.5 shadow-[0_12px_35px_-12px_rgba(15,23,42,0.14)] border border-slate-900/10 backdrop-blur-xl">
               {TABS.map((tab) => {
                 const Icon = tab.icon;
@@ -123,7 +112,7 @@ export function PortfolioShowcaseSection({
                     key={tab.id}
                     type="button"
                     onClick={() => onTabChange(tab.id)}
-                    className={`relative flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    className={`relative flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
                       active
                         ? "text-white"
                         : "text-slate-600 hover:text-slate-950"
@@ -148,7 +137,6 @@ export function PortfolioShowcaseSection({
             </div>
           </div>
 
-          {/* Animated Tab Views */}
           <AnimatePresence mode="wait">
             {activeTab === "projects" && (
               <motion.div
@@ -159,7 +147,6 @@ export function PortfolioShowcaseSection({
                 transition={{ duration: 0.35 }}
                 className="relative"
               >
-                {/* Carousel Navigation Arrows (Like Video Frames 00:28–00:33) */}
                 <button
                   type="button"
                   onClick={() => scrollCarousel(-1)}
@@ -177,7 +164,6 @@ export function PortfolioShowcaseSection({
                   <ChevronRight className="h-5 w-5" />
                 </button>
 
-                {/* Horizontal Snap Carousel */}
                 <div
                   ref={carouselRef}
                   className="no-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 pt-2 px-1"
@@ -191,7 +177,6 @@ export function PortfolioShowcaseSection({
                       transition={{ duration: 0.5, delay: idx * 0.06 }}
                       className="group snap-start shrink-0 w-[86vw] sm:w-[360px] md:w-[375px] rounded-[24px] bg-white border border-slate-900/10 overflow-hidden shadow-[0_18px_45px_-20px_rgba(15,23,42,0.18)] transition-all duration-400 hover:-translate-y-2 hover:shadow-[0_28px_60px_-20px_rgba(91,82,255,0.28)]"
                     >
-                      {/* Thumbnail with exact 2:1 GitHub OG aspect ratio (no edge clipping) */}
                       <div
                         className="relative aspect-[2/1] w-full overflow-hidden"
                         style={{
@@ -203,7 +188,7 @@ export function PortfolioShowcaseSection({
                           src={project.ogImage}
                           alt={project.name}
                           loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-107"
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-106"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
                         <div className="absolute top-3 left-3 flex items-center gap-1.5">
@@ -221,7 +206,6 @@ export function PortfolioShowcaseSection({
                         </span>
                       </div>
 
-                      {/* Card Body */}
                       <div className="p-5 flex flex-col justify-between h-[245px]">
                         <div>
                           <h3 className="font-display text-lg font-extrabold text-slate-950 line-clamp-1">
@@ -337,7 +321,6 @@ export function PortfolioShowcaseSection({
                   ))}
                 </div>
 
-                {/* Infinite Tech Marquee Ribbon */}
                 <div className="overflow-hidden rounded-2xl bg-slate-950 py-4 text-white shadow-xl">
                   <div className="animate-marquee flex items-center gap-8 font-mono text-xs uppercase tracking-[0.2em] text-slate-300">
                     {[0, 1].map((dup) => (
@@ -353,123 +336,6 @@ export function PortfolioShowcaseSection({
                         ))}
                       </div>
                     ))}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {activeTab === "analytics" && (
-              <motion.div
-                key="analytics-tab"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.35 }}
-                className="rounded-[28px] bg-white border border-slate-900/10 p-6 sm:p-8 shadow-[0_22px_55px_-22px_rgba(15,23,42,0.16)]"
-              >
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-emerald-700 uppercase font-mono">
-                        Đang xem trực tuyến
-                      </span>
-                      <Radio className="h-4 w-4 text-emerald-600 animate-pulse" />
-                    </div>
-                    <div className="mt-2 font-display text-4xl font-extrabold text-emerald-950 tabular-nums">
-                      {analytics.liveViewers}
-                    </div>
-                    <p className="mt-1 text-xs text-emerald-700">
-                      Đồng bộ tức thì qua Supabase Realtime Presence
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-indigo-50 border border-indigo-200/80 p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-indigo-700 uppercase font-mono">
-                        Tổng khách 7 ngày
-                      </span>
-                      <Users className="h-4 w-4 text-indigo-600" />
-                    </div>
-                    <div className="mt-2 font-display text-4xl font-extrabold text-indigo-950 tabular-nums">
-                      {analytics.visitors7d.toLocaleString("vi-VN")}
-                    </div>
-                    <p className="mt-1 text-xs text-indigo-700">
-                      Số người tham quan duy nhất trong 7 ngày gần nhất
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-sky-50 border border-sky-200/80 p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-sky-700 uppercase font-mono">
-                        Tham quan hôm nay
-                      </span>
-                      <BarChart3 className="h-4 w-4 text-sky-600" />
-                    </div>
-                    <div className="mt-2 font-display text-4xl font-extrabold text-sky-950 tabular-nums">
-                      {analytics.todayVisitors.toLocaleString("vi-VN")}
-                    </div>
-                    <p className="mt-1 text-xs text-sky-700">
-                      Tính theo múi giờ Việt Nam (GMT+7)
-                    </p>
-                  </div>
-                </div>
-
-                {/* Expanded 7-Day Column Chart */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-display text-base font-bold text-slate-900">
-                      Biểu đồ lượt khách tham quan 7 ngày gần nhất
-                    </h3>
-                    <span className="font-mono text-[11px] text-slate-500">
-                      Cập nhật trực tiếp từ Postgres
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-7 gap-2 sm:gap-4 items-end h-48 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-6">
-                    {analytics.daily.map((day, idx) => {
-                      const heightPct = Math.max(
-                        10,
-                        Math.round((day.count / maxDaily) * 100)
-                      );
-                      const isToday = idx === analytics.daily.length - 1;
-                      return (
-                        <div
-                          key={day.date}
-                          className="flex flex-col items-center justify-end h-full gap-2"
-                        >
-                          <span className="font-mono text-xs font-bold text-slate-700 tabular-nums">
-                            {day.count}
-                          </span>
-                          <div className="w-full max-w-[44px] flex-1 flex items-end rounded-xl bg-slate-200/70 p-1">
-                            <motion.div
-                              initial={{ height: 0 }}
-                              animate={{ height: `${heightPct}%` }}
-                              transition={{
-                                duration: 0.6,
-                                delay: idx * 0.06,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                              className={`w-full rounded-lg ${
-                                isToday
-                                  ? "bg-gradient-to-t from-[#2563eb] via-[#5b52ff] to-[#2be6c8]"
-                                  : "bg-gradient-to-t from-slate-700 to-indigo-500"
-                              }`}
-                            />
-                          </div>
-                          <div className="text-center">
-                            <p
-                              className={`font-mono text-[11px] font-bold ${
-                                isToday ? "text-[#2563eb]" : "text-slate-700"
-                              }`}
-                            >
-                              {day.weekday}
-                            </p>
-                            <p className="font-mono text-[9.5px] text-slate-400">
-                              {day.label}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
                 </div>
               </motion.div>

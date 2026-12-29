@@ -28,247 +28,234 @@ const STATUS_STYLE: Record<
   online: { dot: "bg-emerald-400", label: "Discord Online" },
   idle: { dot: "bg-amber-400", label: "Discord Idle" },
   dnd: { dot: "bg-rose-500", label: "Do Not Disturb" },
-  offline: { dot: "bg-slate-400", label: "Offline · Sẵn sàng qua Email" },
+  offline: { dot: "bg-slate-400", label: "Offline · Bến Tre, VN" },
 };
 
 export function HeroStage({ analytics, discord }: HeroStageProps) {
   const containerRef = useRef<HTMLElement | null>(null);
   const { navigateToSection } = useSceneTransition();
 
-  // Scroll-driven depth parallax (recreating & elevating the video's forest/title/portrait split!)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
   });
 
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
-  const titleY = useTransform(scrollYProgress, [0, 1], [32, -165]);
-  const titleScale = useTransform(scrollYProgress, [0, 0.7], [0.94, 1.09]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.25, 0.85], [0.95, 1, 0.15]);
-
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const galaxyScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.08]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -45]);
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+  const hudOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
-  const leftLeafX = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const rightLeafX = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const foliageScale = useTransform(scrollYProgress, [0, 1], [1, 1.24]);
-  const hudOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
-
-  const maxDaily = Math.max(
-    1,
-    ...analytics.daily.map((d) => d.count)
-  );
+  const maxDaily = Math.max(1, ...analytics.daily.map((d) => d.count));
   const statusInfo = STATUS_STYLE[discord.status];
 
   return (
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[165vh] w-full"
+      className="relative h-[145vh] w-full"
     >
-      {/* Sticky Full-Viewport Cinematic Parallax Stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between">
-        {/* Layer 1: Atmospheric Mountain / Horizon Depth Backdrop */}
+      {/* Sticky Full-Viewport Milky Way Hero Stage */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-20 sm:pt-24">
+        {/* Layer 1: Sparkling Milky Way Nebula + Celestial Accents */}
         <motion.div
-          style={{ scale: bgScale }}
-          className="absolute inset-0 z-0 pointer-events-none"
+          style={{ scale: galaxyScale }}
+          className="pointer-events-none absolute inset-0 z-0"
         >
-          {/* Glowing Celestial Horizon */}
+          {/* Radiant Milky Way Diagonal Dust Core */}
           <div
-            className="absolute inset-0"
+            className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 h-[380px] w-[125vw] -rotate-[19deg] blur-[65px] opacity-85"
             style={{
               background:
-                "radial-gradient(ellipse 900px 540px at 50% 44%, rgba(255, 118, 86, 0.22) 0%, rgba(124, 108, 255, 0.24) 36%, rgba(11, 16, 36, 0.82) 72%, #05070e 100%)",
+                "linear-gradient(90deg, transparent 5%, rgba(124,108,255,0.28) 25%, rgba(255,255,255,0.22) 48%, rgba(43,230,200,0.28) 68%, rgba(255,93,143,0.2) 86%, transparent 98%)",
             }}
           />
 
-          {/* Layered Atmospheric Mountain Silhouettes (SVG for crisp 4K parallax) */}
-          <svg
-            viewBox="0 0 1440 720"
-            preserveAspectRatio="xMidYMax slice"
-            className="absolute inset-x-0 bottom-0 h-[76vh] w-full opacity-95"
-          >
-            <defs>
-              <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#262e57" stopOpacity="0.72" />
-                <stop offset="100%" stopColor="#080b18" stopOpacity="0.96" />
-              </linearGradient>
-              <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#161b36" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#05070e" stopOpacity="1" />
-              </linearGradient>
-              <radialGradient id="sunHalo" cx="50%" cy="34%" r="36%">
-                <stop offset="0%" stopColor="#ffb085" stopOpacity="0.45" />
-                <stop offset="45%" stopColor="#7c6cff" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#05070e" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="1440" height="720" fill="url(#sunHalo)" />
-            {/* Far Ridge */}
-            <path
-              d="M0 440 L180 315 L360 390 L570 225 L750 310 L960 190 L1180 320 L1350 265 L1440 315 L1440 720 L0 720 Z"
-              fill="url(#mtnFar)"
-            />
-            {/* Snow/Mist Highlight on Far Peak */}
-            <path
-              d="M570 225 L635 280 L595 292 L570 268 L532 290 Z M960 190 L1022 250 L972 260 L950 232 L905 256 Z"
-              fill="#e2e8ff"
-              fillOpacity="0.16"
-            />
-            {/* Near Ridge */}
-            <path
-              d="M0 510 L240 415 L470 490 L720 395 L980 480 L1230 390 L1440 465 L1440 720 L0 720 Z"
-              fill="url(#mtnMid)"
-            />
-          </svg>
-        </motion.div>
+          {/* Glowing Luminous Crescent Moon + Halo */}
+          <div
+            className="hidden sm:block absolute top-[14%] right-[11%] h-14 w-14 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle at 35% 32%, #fffef5, #f5edd2 58%, #d4c89b 100%)",
+              boxShadow:
+                "0 0 48px 14px rgba(255,250,220,0.22), 0 0 110px 38px rgba(124,108,255,0.16)",
+            }}
+          />
 
-        {/* Layer 2: Giant Kinetic Display Title (BEHIND Portrait Card for 3D Depth!) */}
-        <motion.div
-          style={{ y: titleY, scale: titleScale, opacity: titleOpacity }}
-          className="pointer-events-none absolute inset-x-0 top-[15vh] sm:top-[16vh] z-10 flex flex-col items-center text-center px-4 select-none"
-        >
-          <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.26em] text-[#2be6c8] uppercase backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5" />
-            {PROFILE.fullName} · {PROFILE.handle}
-          </span>
-          <h1 className="font-display text-[11.5vw] sm:text-[9.5vw] lg:text-[8.2vw] font-extrabold leading-[0.88] tracking-[-0.04em] text-white drop-shadow-[0_14px_45px_rgba(0,0,0,0.65)]">
-            WELCOME TO
-            <span className="block bg-gradient-to-r from-white via-[#c7c0ff] to-[#2be6c8] bg-clip-text text-transparent">
-              MY PORTFOLIO
-            </span>
-          </h1>
-        </motion.div>
+          {/* Subtle Ringed Cosmic Planet Left */}
+          <div className="hidden md:block absolute top-[26%] left-[9%] -rotate-[22deg] opacity-85">
+            <div
+              className="relative h-10 w-10 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle at 30% 30%, #a78bfa, #4f46e5 68%, #1e1b4b 100%)",
+                boxShadow: "0 0 24px rgba(124,108,255,0.45)",
+              }}
+            >
+              <div className="absolute left-1/2 top-1/2 h-4 w-[76px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#c4b5fd]/55 shadow-[0_0_12px_rgba(124,108,255,0.45)]" />
+            </div>
+          </div>
 
-        {/* Layer 3: Center Editorial Spotlight Portrait Floating IN FRONT of Title */}
-        <motion.div
-          style={{ y: portraitY, scale: portraitScale }}
-          className="relative z-20 mt-auto mb-auto pt-[26vh] sm:pt-[28vh] flex flex-col items-center justify-center px-4"
-        >
-          <div className="group relative w-[245px] sm:w-[295px] md:w-[330px] aspect-[3/4] rounded-[30px] p-[2px] bg-gradient-to-b from-[#ff8a5b]/70 via-[#7c6cff]/60 to-[#2be6c8]/60 shadow-[0_35px_95px_-20px_rgba(0,0,0,0.9),0_0_60px_-15px_rgba(124,108,255,0.45)]">
-            <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-[#090c18]">
-              <Image
-                src="/images/portrait-spotlight.webp"
-                alt="Đỗ Tiến Đạt — Spotlight Editorial Portrait"
-                fill
-                priority
-                sizes="(max-width: 640px) 250px, 330px"
-                className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+          {/* Crisp Star-Twinkle Sparkle Accents */}
+          {[
+            { top: "18%", left: "24%", size: 16, delay: 0 },
+            { top: "22%", right: "25%", size: 14, delay: 0.9 },
+            { top: "54%", left: "14%", size: 12, delay: 1.6 },
+            { top: "48%", right: "16%", size: 18, delay: 0.5 },
+            { top: "34%", left: "36%", size: 10, delay: 2.1 },
+          ].map((sp, i) => (
+            <motion.svg
+              key={i}
+              viewBox="0 0 24 24"
+              fill="none"
+              style={{
+                top: sp.top,
+                left: sp.left,
+                right: sp.right,
+                width: sp.size,
+                height: sp.size,
+              }}
+              animate={{
+                scale: [0.65, 1.25, 0.65],
+                opacity: [0.35, 1, 0.35],
+                rotate: [0, 45, 0],
+              }}
+              transition={{
+                duration: 3.4 + i * 0.4,
+                delay: sp.delay,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="absolute text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]"
+            >
+              <path
+                d="M12 1L14.3 9.7L23 12L14.3 14.3L12 23L9.7 14.3L1 12L9.7 9.7L12 1Z"
+                fill="currentColor"
               />
-              {/* Bottom editorial gradient fade */}
-              <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#05070e] via-[#05070e]/55 to-transparent" />
+            </motion.svg>
+          ))}
+        </motion.div>
 
-              {/* Editorial Caption Inside Portrait Frame */}
-              <div className="absolute inset-x-4 bottom-4 flex items-end justify-between">
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#ffb085]">
-                    CREATIVE DEVELOPER
+        {/* Layer 2: Unobstructed Sculptural Editorial "Portfolio" Typography + Clean Stardust Portrait */}
+        <div className="relative z-20 mx-auto my-auto flex w-full max-w-6xl flex-col items-center justify-center px-4 text-center">
+          {/* Top Sculptural Headline — 100% Clear & Unobstructed! */}
+          <motion.div
+            style={{ y: titleY, opacity: titleOpacity }}
+            className="flex flex-col items-center select-none"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.26em] text-[#5eead4] uppercase backdrop-blur-md shadow-[0_0_24px_rgba(43,230,200,0.18)]">
+              <Sparkles className="h-3.5 w-3.5" />
+              {PROFILE.fullName} · {PROFILE.handle}
+            </span>
+
+            <p className="mt-3 sm:mt-4 font-mono text-[11px] sm:text-xs tracking-[0.42em] uppercase text-slate-300/80">
+              Welcome to my
+            </p>
+
+            {/* Artistic High-Fashion "Portfolio" Title */}
+            <div className="relative mt-0.5">
+              {/* Soft behind-text galaxy halo */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-16 sm:h-24 blur-[42px] opacity-65"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #7c6cff 0%, #2be6c8 50%, #ff5d8f 100%)",
+                }}
+              />
+              <h1
+                className="relative italic font-extrabold leading-[0.95] tracking-[-0.02em] text-milky-shimmer drop-shadow-[0_12px_38px_rgba(124,108,255,0.45)]"
+                style={{
+                  fontFamily: "var(--font-editorial)",
+                  fontSize: "clamp(3.6rem, 9.2vw, 7.2rem)",
+                }}
+              >
+                Portfolio
+              </h1>
+            </div>
+          </motion.div>
+
+          {/* Clean Centerpiece Portrait Floating BELOW the Headline (Zero Text Overlap!) */}
+          <motion.div
+            style={{ y: portraitY, scale: portraitScale }}
+            className="relative mt-5 sm:mt-6 flex items-center justify-center"
+          >
+            {/* Outer Cosmic Orbit Ring */}
+            <div className="pointer-events-none absolute -inset-5 rounded-[38px] border border-white/[0.07] bg-gradient-to-b from-[#7c6cff]/10 via-transparent to-[#2be6c8]/10 blur-[1px]" />
+
+            <div className="group relative w-[205px] sm:w-[238px] md:w-[258px] aspect-[3/4] rounded-[28px] p-[2px] bg-gradient-to-b from-[#ffb085]/80 via-[#7c6cff]/70 to-[#2be6c8]/75 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.92),0_0_65px_-12px_rgba(124,108,255,0.5)]">
+              <div className="relative h-full w-full overflow-hidden rounded-[26px] bg-[#080b16]">
+                <Image
+                  src="/images/portrait-spotlight.webp"
+                  alt="Đỗ Tiến Đạt"
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 210px, 260px"
+                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+
+              {/* Left Floating Discord Live Pill */}
+              <motion.div
+                animate={{ y: [0, -7, 0] }}
+                transition={{
+                  duration: 4.2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="hidden md:flex absolute -left-52 top-10 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0a0f22]/85 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.6)]"
+              >
+                <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dot}`} />
+                <div className="text-left">
+                  <p className="text-xs font-bold text-white leading-none">
+                    {statusInfo.label}
                   </p>
-                  <p className="font-display text-lg font-bold text-white leading-tight">
-                    {PROFILE.fullName}
+                  <p className="mt-1 font-mono text-[10.5px] text-slate-300 max-w-[155px] truncate">
+                    {discord.spotify
+                      ? `♫ ${discord.spotify.song}`
+                      : discord.activity
+                        ? `${discord.activity.prefix} ${discord.activity.name}`
+                        : "Bến Tre · VN"}
                   </p>
                 </div>
-                <span className="rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-[10px] text-[#2be6c8] backdrop-blur-md">
-                  2026
+              </motion.div>
+
+              {/* Right Floating 7-Day Visitor Pill */}
+              <motion.div
+                animate={{ y: [0, 7, 0] }}
+                transition={{
+                  duration: 4.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="hidden md:flex absolute -right-48 bottom-12 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0a0f22]/85 px-4 py-2.5 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,0.6)]"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c6cff]/25 text-[#2be6c8]">
+                  <Eye className="h-4 w-4" />
                 </span>
-              </div>
+                <div className="text-left">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    7 ngày qua
+                  </p>
+                  <p className="font-display text-sm font-bold text-white tabular-nums">
+                    {analytics.visitors7d.toLocaleString("vi-VN")} lượt khách
+                  </p>
+                </div>
+              </motion.div>
             </div>
+          </motion.div>
+        </div>
 
-            {/* Floating Ambient Orbit Chip Left */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden sm:flex absolute -left-24 top-10 items-center gap-2 rounded-2xl border border-white/15 bg-[#0b1020]/85 px-3.5 py-2 backdrop-blur-xl shadow-2xl"
-            >
-              <span className={`h-2.5 w-2.5 rounded-full ${statusInfo.dot}`} />
-              <div className="text-left">
-                <p className="text-[11px] font-bold text-white leading-none">
-                  {statusInfo.label}
-                </p>
-                <p className="mt-1 font-mono text-[10px] text-slate-400">
-                  {discord.activity
-                    ? `${discord.activity.prefix} ${discord.activity.name}`
-                    : "Bến Tre · VN"}
-                </p>
-              </div>
-            </motion.div>
+        {/* Seamless Bottom Gradient Seam */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#05070e] via-[#05070e]/75 to-transparent" />
 
-            {/* Floating Ambient Orbit Chip Right */}
-            <motion.div
-              animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-              className="hidden sm:flex absolute -right-24 bottom-16 items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0b1020]/85 px-3.5 py-2.5 backdrop-blur-xl shadow-2xl"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c6cff]/20 text-[#2be6c8]">
-                <Eye className="h-4 w-4" />
-              </span>
-              <div className="text-left">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                  7 ngày qua
-                </p>
-                <p className="font-display text-sm font-bold text-white tabular-nums">
-                  {analytics.visitors7d.toLocaleString("vi-VN")} lượt khách
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-
-        {/* Layer 4: Foreground Framing Foliage Vignettes (Part Outward on Scroll like Video!) */}
-        <motion.div
-          style={{ x: leftLeafX, scale: foliageScale }}
-          className="pointer-events-none absolute -left-10 bottom-0 top-0 z-30 w-[26vw] max-w-[340px] hidden sm:block"
-        >
-          <svg
-            viewBox="0 0 320 900"
-            preserveAspectRatio="xMinYMax slice"
-            className="h-full w-full"
-          >
-            <path
-              d="M0 0 L130 0 C95 75, 160 155, 85 235 C140 285, 65 380, 120 465 C180 545, 70 650, 155 750 C215 815, 190 865, 255 900 L0 900 Z"
-              fill="#04060c"
-              fillOpacity="0.9"
-            />
-            <path
-              d="M0 110 C60 130, 110 190, 65 250 C120 275, 150 350, 90 420 C145 480, 115 590, 185 675 L0 740 Z"
-              fill="#090d1a"
-              fillOpacity="0.65"
-            />
-          </svg>
-        </motion.div>
-
-        <motion.div
-          style={{ x: rightLeafX, scale: foliageScale }}
-          className="pointer-events-none absolute -right-10 bottom-0 top-0 z-30 w-[26vw] max-w-[340px] hidden sm:block"
-        >
-          <svg
-            viewBox="0 0 320 900"
-            preserveAspectRatio="xMaxYMax slice"
-            className="h-full w-full"
-          >
-            <path
-              d="M320 0 L190 0 C225 75, 160 155, 235 235 C180 285, 255 380, 200 465 C140 545, 250 650, 165 750 C105 815, 130 865, 65 900 L320 900 Z"
-              fill="#04060c"
-              fillOpacity="0.9"
-            />
-            <path
-              d="M320 110 C260 130, 210 190, 255 250 C200 275, 170 350, 230 420 C175 480, 205 590, 135 675 L320 740 Z"
-              fill="#090d1a"
-              fillOpacity="0.65"
-            />
-          </svg>
-        </motion.div>
-
-        {/* Bottom Gradient Seamless Seam */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-40 bg-gradient-to-t from-[#05070e] via-[#05070e]/85 to-transparent" />
-
-        {/* Layer 5: Floating Live Telemetry Dock (Live Viewers + 7-Day Visitors + Scroll Cue) */}
+        {/* Bottom Live Telemetry Dock */}
         <motion.div
           style={{ opacity: hudOpacity }}
-          className="relative z-40 mx-auto w-full max-w-5xl px-4 pb-6"
+          className="relative z-30 mx-auto w-full max-w-5xl px-4 pb-5"
         >
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 rounded-3xl border border-white/12 bg-[#0a0e1d]/80 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)]">
-            {/* Live Now + 7-Day Counters */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 rounded-3xl border border-white/14 bg-[#090d1e]/80 px-4 py-3 sm:px-6 sm:py-3.5 backdrop-blur-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)]">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-6">
               {/* Live Viewers */}
               <div className="flex items-center gap-2.5">
@@ -318,7 +305,10 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                   title="Biểu đồ khách tham quan 7 ngày gần nhất"
                 >
                   {analytics.daily.map((d) => {
-                    const pct = Math.max(18, Math.round((d.count / maxDaily) * 100));
+                    const pct = Math.max(
+                      18,
+                      Math.round((d.count / maxDaily) * 100)
+                    );
                     return (
                       <div
                         key={d.date}
@@ -339,7 +329,6 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
               )}
             </div>
 
-            {/* Quick Action Scroll Cue */}
             <button
               type="button"
               onClick={() => navigateToSection("about", "ABOUT ME")}

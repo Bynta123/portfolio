@@ -19,9 +19,9 @@ import { Footer } from "./Footer";
 export function PortfolioExperience() {
   const analytics = usePortfolioAnalytics();
   const discord = useDiscordPresence();
-  const [portfolioTab, setPortfolioTab] = useState<
-    "projects" | "skills" | "analytics"
-  >("projects");
+  const [portfolioTab, setPortfolioTab] = useState<"projects" | "skills">(
+    "projects"
+  );
 
   return (
     <SceneTransitionProvider>
@@ -34,18 +34,17 @@ export function PortfolioExperience() {
         <AboutSpotlightSection analytics={analytics} discord={discord} />
         <JourneyAndFoldersSection onSelectPortfolioTab={setPortfolioTab} />
 
-        {/* Architectural Light Editorial Zone (Triggers Navbar Light Contrast Adaptation) */}
+        {/* Architectural Light Editorial Zone */}
         <div id="editorial-light-zone">
           <PortfolioShowcaseSection
             activeTab={portfolioTab}
             onTabChange={setPortfolioTab}
-            analytics={analytics}
           />
           <PolaroidGallerySection />
         </div>
 
-        <MusicVinylSection />
-        <ContactGuestbookSection analytics={analytics} />
+        <MusicVinylSection liveSpotify={discord.spotify} />
+        <ContactGuestbookSection />
       </main>
 
       <Footer />

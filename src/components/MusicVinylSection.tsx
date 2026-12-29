@@ -1,61 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
+  ArrowUpRight,
   BookOpen,
+  Disc3,
   Film,
   Headphones,
-  Pause,
+  ListMusic,
   Play,
-  SkipBack,
-  SkipForward,
+  Sparkles,
   Volleyball,
 } from "lucide-react";
-import { HOBBIES, PLAYLIST } from "@/data/portfolio";
+import {
+  HOBBIES,
+  PROFILE,
+  SPOTIFY_RECENT_ARTISTS,
+  SPOTIFY_TOP_TRACKS,
+} from "@/data/portfolio";
+import type { LiveSpotifyTrack } from "@/hooks/useDiscordPresence";
 
-declare global {
-  interface Window {
-    YT?: {
-      Player: new (
-        id: string,
-        opts: {
-          height: string;
-          width: string;
-          videoId: string;
-          playerVars?: Record<string, number>;
-          events?: {
-            onReady?: () => void;
-            onStateChange?: (e: { data: number }) => void;
-          };
-        }
-      ) => YTPlayer;
-      PlayerState: {
-        ENDED: number;
-        PLAYING: number;
-        PAUSED: number;
-      };
-    };
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
-interface YTPlayer {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  loadVideoById: (id: string) => void;
-  getPlayerState: () => number;
-  getCurrentTime: () => number;
-  getDuration: () => number;
-  seekTo: (sec: number, allowSeekAhead: boolean) => void;
-  destroy?: () => void;
-}
-
-function formatTime(sec: number): string {
-  if (!Number.isFinite(sec) || sec <= 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
+interface MusicVinylSectionProps {
+  liveSpotify: LiveSpotifyTrack | null;
 }
 
 const HOBBY_ICONS = {
@@ -65,379 +32,362 @@ const HOBBY_ICONS = {
   music: Headphones,
 };
 
-export function MusicVinylSection() {
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [curTime, setCurTime] = useState(0);
-  const [durTime, setDurTime] = useState(0);
-  const [stackHovered, setStackHovered] = useState(false);
+function SpotifyLogo({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0Zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.36-2.11-10.54-1.16a.75.75 0 1 1-.33-1.46c4.58-1.04 8.5-.6 11.65 1.32.36.22.47.68.25 1.05Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6.44.27.58.85.31 1.29Zm.13-3.4C15.98 8.4 9.9 8.2 6.34 9.3a1.12 1.12 0 1 1-.66-2.15c4.1-1.25 10.9-1 15.15 1.55a1.13 1.13 0 0 1-1.71 1.47Z" />
+    </svg>
+  );
+}
 
-  const playerRef = useRef<YTPlayer | null>(null);
-  const readyRef = useRef(false);
-  const idxRef = useRef(0);
+export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
+  // "playlist" embeds Tiến Đạt's full 133-track "chill chill" Spotify playlist; or a specific track ID from his top tracks!
+  const [selectedEmbed, setSelectedEmbed] = useState<
+    { type: "playlist" } | { type: "track"; id: string; title: string }
+  >({ type: "playlist" });
+
+  const [spotifyProgress, setSpotifyProgress] = useState(0);
 
   useEffect(() => {
-    idxRef.current = currentIdx;
-  }, [currentIdx]);
-
-  useEffect(() => {
-    let disposed = false;
-
-    const initPlayer = () => {
-      if (disposed || !window.YT?.Player || playerRef.current) return;
-      playerRef.current = new window.YT.Player("td-yt-player", {
-        height: "0",
-        width: "0",
-        videoId: PLAYLIST[0].videoId,
-        playerVars: { playsinline: 1, rel: 0, controls: 0 },
-        events: {
-          onReady: () => {
-            readyRef.current = true;
-          },
-          onStateChange: (e) => {
-            if (disposed || !window.YT) return;
-            if (e.data === window.YT.PlayerState.PLAYING) {
-              setIsPlaying(true);
-            } else if (e.data === window.YT.PlayerState.PAUSED) {
-              setIsPlaying(false);
-            } else if (e.data === window.YT.PlayerState.ENDED) {
-              const next = (idxRef.current + 1) % PLAYLIST.length;
-              setCurrentIdx(next);
-              playerRef.current?.loadVideoById(PLAYLIST[next].videoId);
-            }
-          },
-        },
-      });
+    if (!liveSpotify) return;
+    const update = () => {
+      const total = Math.max(1, liveSpotify.end - liveSpotify.start);
+      const elapsed = Math.max(0, Date.now() - liveSpotify.start);
+      setSpotifyProgress(Math.min(100, (elapsed / total) * 100));
     };
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [liveSpotify]);
 
-    if (window.YT?.Player) {
-      initPlayer();
-    } else {
-      window.onYouTubeIframeAPIReady = initPlayer;
-      if (!document.getElementById("yt-iframe-api-script")) {
-        const script = document.createElement("script");
-        script.id = "yt-iframe-api-script";
-        script.src = "https://www.youtube.com/iframe_api";
-        document.body.appendChild(script);
-      }
-    }
-
-    const ticker = window.setInterval(() => {
-      if (!readyRef.current || !playerRef.current) return;
-      try {
-        const c = playerRef.current.getCurrentTime?.() ?? 0;
-        const d = playerRef.current.getDuration?.() ?? 0;
-        setCurTime(c);
-        setDurTime(d);
-      } catch {
-        // ignore transient player read errors
-      }
-    }, 450);
-
-    return () => {
-      disposed = true;
-      window.clearInterval(ticker);
-    };
-  }, []);
-
-  const selectTrack = (index: number, autoplay = true) => {
-    const next = (index + PLAYLIST.length) % PLAYLIST.length;
-    setCurrentIdx(next);
-    setCurTime(0);
-    setDurTime(0);
-    if (readyRef.current && playerRef.current) {
-      playerRef.current.loadVideoById(PLAYLIST[next].videoId);
-      if (autoplay) {
-        setIsPlaying(true);
-      } else {
-        playerRef.current.pauseVideo();
-        setIsPlaying(false);
-      }
-    }
-  };
-
-  const togglePlay = () => {
-    if (!readyRef.current || !playerRef.current) return;
-    if (isPlaying) {
-      playerRef.current.pauseVideo();
-      setIsPlaying(false);
-    } else {
-      playerRef.current.playVideo();
-      setIsPlaying(true);
-    }
-  };
-
-  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!readyRef.current || !playerRef.current || durTime <= 0) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    playerRef.current.seekTo(durTime * ratio, true);
-  };
-
-  const activeSong = PLAYLIST[currentIdx];
-  const progressPct = durTime > 0 ? Math.min(100, (curTime / durTime) * 100) : 0;
+  const embedUrl =
+    selectedEmbed.type === "playlist"
+      ? `https://open.spotify.com/embed/playlist/${PROFILE.spotifyPlaylistId}?utm_source=generator&theme=0`
+      : `https://open.spotify.com/embed/track/${selectedEmbed.id}?utm_source=generator&theme=0`;
 
   return (
     <section
       id="music"
-      className="relative topo-dark py-24 sm:py-32 px-4 sm:px-6 overflow-hidden"
+      className="relative topo-dark pt-28 pb-24 sm:pt-32 sm:pb-32 px-4 sm:px-6 overflow-hidden"
     >
-      {/* Hidden YouTube audio iframe */}
-      <div className="sr-only pointer-events-none" aria-hidden="true">
-        <div id="td-yt-player" />
-      </div>
+      {/* Ambient Spotify Emerald & Cosmic Violet Aura */}
+      <div className="pointer-events-none absolute top-16 left-1/4 h-[340px] w-[420px] rounded-full bg-[#1ED760]/10 blur-[140px]" />
+      <div className="pointer-events-none absolute bottom-12 right-1/4 h-[320px] w-[420px] rounded-full bg-[#7c6cff]/12 blur-[140px]" />
 
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl relative z-10">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: 0.6 }}
-          className="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+          className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-5"
         >
           <div>
-            <span className="font-mono text-xs uppercase tracking-[0.26em] text-[#2be6c8]">
-              04 · Âm nhạc &amp; Sở thích
+            <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#1ED760]">
+              <SpotifyLogo className="h-3.5 w-3.5" />
+              04 · Spotify &amp; Sở thích cá nhân
             </span>
             <h2 className="mt-2 font-display text-3xl sm:text-5xl font-extrabold text-white">
-              Vinyl Lounge &amp; Vibes
+              Âm Nhạc &amp; Đam Mê
             </h2>
           </div>
-          <p className="text-sm text-slate-400 max-w-sm">
-            Góc nhạc quen thuộc trong những đêm code — rê chuột vào chồng đĩa để
-            rút từng bài ra nghe thử.
-          </p>
+
+          <a
+            href={PROFILE.spotifyPlaylistUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2.5 self-start md:self-auto rounded-full border border-[#1ED760]/35 bg-[#1ED760]/12 px-5 py-2.5 text-xs font-bold text-[#1ED760] backdrop-blur-xl transition-all hover:bg-[#1ED760] hover:text-[#041208] hover:scale-105"
+          >
+            <SpotifyLogo className="h-4 w-4" />
+            <span>Mở Playlist &quot;{PROFILE.spotifyPlaylistName}&quot; (133 bài)</span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Glossy Vinyl Player Card */}
+        {/* Main Bento Grid: Spotify Music Studio (Left 7) + Modern Hobbies Grid (Right 5) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+          {/* LEFT: SPOTIFY MUSIC STUDIO */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-7 rounded-[28px] border border-white/12 bg-gradient-to-br from-[#12162d]/90 via-[#0b0f20]/90 to-[#0d1624]/90 p-6 sm:p-8 backdrop-blur-xl shadow-2xl"
+            className="lg:col-span-7 flex flex-col gap-5 rounded-[30px] border border-white/12 bg-gradient-to-br from-[#0e1623]/92 via-[#090e1c]/95 to-[#0b1322]/92 p-5 sm:p-7 backdrop-blur-2xl shadow-[0_28px_75px_-25px_rgba(0,0,0,0.85)]"
           >
-            <div className="flex flex-col sm:flex-row items-center gap-6">
-              {/* Spinning Vinyl Disc */}
-              <div className="relative h-32 w-32 shrink-0 rounded-full overflow-hidden border-4 border-white/12 bg-[#141722] shadow-[0_18px_45px_-12px_rgba(0,0,0,0.85)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`https://img.youtube.com/vi/${activeSong.videoId}/hqdefault.jpg`}
-                  alt={activeSong.title}
-                  className={`h-full w-full object-cover ${
-                    isPlaying ? "vinyl-spinning" : "scale-[1.42]"
-                  }`}
-                />
-                {/* Vinyl grooves */}
-                <div
-                  className="pointer-events-none absolute inset-0 rounded-full opacity-55 mix-blend-multiply"
-                  style={{
-                    background:
-                      "repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0.38) 0px, rgba(0,0,0,0.38) 1px, transparent 1px, transparent 5px)",
-                  }}
-                />
-                {/* Center spindle */}
-                <div className="pointer-events-none absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#090b12] ring-2 ring-white/20" />
-              </div>
-
-              {/* Track Info + Controls */}
-              <div className="min-w-0 flex-1 w-full text-center sm:text-left">
-                <div className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#2be6c8]">
-                  <span className="flex items-end gap-[2.5px] h-4">
-                    {[0.1, 0.35, 0, 0.5].map((delay, i) => (
-                      <i
-                        key={i}
-                        style={{ animationDelay: `${delay}s` }}
-                        className={`block w-[3px] rounded-full bg-[#2be6c8] ${
-                          isPlaying ? "eq-bar-playing" : "h-1 opacity-40"
-                        }`}
-                      />
-                    ))}
-                  </span>
-                  <span>{isPlaying ? "Đang phát nhạc" : "Sẵn sàng phát"}</span>
-                </div>
-
-                <h3 className="mt-1.5 font-display text-2xl font-extrabold text-white truncate">
-                  {activeSong.title}
-                </h3>
-                <p className="text-sm text-slate-400 truncate">
-                  {activeSong.artist}
-                </p>
-
-                {/* Seekable Progress */}
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="font-mono text-[11px] text-slate-400 tabular-nums">
-                    {formatTime(curTime)}
-                  </span>
-                  <div
-                    onClick={handleSeek}
-                    title="Nhấn để tua"
-                    className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden cursor-pointer"
-                  >
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#7c6cff] to-[#2be6c8] transition-[width] duration-300"
-                      style={{ width: `${progressPct}%` }}
+            {/* Live Spotify Now-Playing Banner (When Active on Discord) OR Profile Header */}
+            {liveSpotify ? (
+              <div className="relative overflow-hidden rounded-2xl border border-[#1ED760]/35 bg-gradient-to-r from-[#1ED760]/18 via-[#12261e]/80 to-[#0c1424]/90 p-4">
+                <div className="flex items-center gap-4">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl ring-2 ring-[#1ED760]/50 shadow-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={liveSpotify.albumArtUrl}
+                      alt={liveSpotify.song}
+                      className="h-full w-full object-cover"
                     />
                   </div>
-                  <span className="font-mono text-[11px] text-slate-400 tabular-nums">
-                    {formatTime(durTime)}
-                  </span>
-                </div>
-
-                {/* Playback Controls */}
-                <div className="mt-4 flex items-center justify-center sm:justify-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#1ED760]">
+                      <span className="flex items-end gap-[2px] h-3">
+                        {[0.1, 0.35, 0, 0.5].map((d, i) => (
+                          <i
+                            key={i}
+                            style={{ animationDelay: `${d}s` }}
+                            className="block w-[2.5px] rounded-full bg-[#1ED760] eq-bar-playing"
+                          />
+                        ))}
+                      </span>
+                      <span>Đang nghe trực tiếp trên Spotify</span>
+                    </div>
+                    <p className="mt-1 font-display text-base font-extrabold text-white truncate">
+                      {liveSpotify.song}
+                    </p>
+                    <p className="text-xs text-slate-300 truncate">
+                      {liveSpotify.artist}
+                    </p>
+                    <div className="mt-2 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#1ED760] transition-[width] duration-700"
+                        style={{ width: `${spotifyProgress}%` }}
+                      />
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => selectTrack(currentIdx - 1, true)}
-                    aria-label="Bài trước"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-slate-300 hover:border-[#7c6cff] hover:text-white transition-all cursor-pointer"
+                    onClick={() =>
+                      setSelectedEmbed({
+                        type: "track",
+                        id: liveSpotify.trackId,
+                        title: liveSpotify.song,
+                      })
+                    }
+                    className="shrink-0 rounded-full bg-[#1ED760] px-3 py-1.5 text-[11px] font-bold text-[#041208] hover:brightness-110 transition-all cursor-pointer"
                   >
-                    <SkipBack className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    aria-label={isPlaying ? "Tạm dừng" : "Phát nhạc"}
-                    className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-r from-[#7c6cff] to-[#2be6c8] text-[#05070e] shadow-[0_12px_30px_-8px_rgba(124,108,255,0.75)] transition-transform hover:scale-107 cursor-pointer"
-                  >
-                    {isPlaying ? (
-                      <Pause className="h-5 w-5 fill-current" />
-                    ) : (
-                      <Play className="h-5 w-5 fill-current ml-0.5" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => selectTrack(currentIdx + 1, true)}
-                    aria-label="Bài tiếp theo"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-slate-300 hover:border-[#7c6cff] hover:text-white transition-all cursor-pointer"
-                  >
-                    <SkipForward className="h-4 w-4" />
+                    Nghe cùng
                   </button>
                 </div>
               </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1ED760]/15 text-[#1ED760] border border-[#1ED760]/30">
+                    <Disc3 className="h-5 w-5 animate-[spin_9s_linear_infinite]" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-white">
+                      Spotify · T.Đạt —{" "}
+                      <span className="text-[#1ED760]">
+                        {PROFILE.spotifyPlaylistName}
+                      </span>
+                    </p>
+                    <p className="font-mono text-[11px] text-slate-400">
+                      Chọn bài hay nghe bên dưới hoặc phát thẳng danh sách 133 bài
+                    </p>
+                  </div>
+                </div>
+
+                {selectedEmbed.type === "track" && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEmbed({ type: "playlist" })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#1ED760]/40 bg-[#1ED760]/12 px-3 py-1.5 text-[11px] font-bold text-[#1ED760] hover:bg-[#1ED760] hover:text-[#041208] transition-colors cursor-pointer"
+                  >
+                    <ListMusic className="h-3.5 w-3.5" />
+                    Xem cả Playlist
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Official Dark Interactive Spotify Embed Player */}
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#121212] shadow-inner">
+              <iframe
+                key={embedUrl}
+                src={embedUrl}
+                width="100%"
+                height={selectedEmbed.type === "playlist" ? "352" : "152"}
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+                title="Spotify Player của Đỗ Tiến Đạt"
+                className="block w-full border-0 transition-all duration-300"
+              />
             </div>
 
-            {/* Interactive Book-Spine Stacked Playlist (Signature Original Feature Upgraded!) */}
-            <div className="mt-7 pt-6 border-t border-white/10">
+            {/* Quick-Pick Top Tracks from Tiến Đạt's Real Spotify Playlist */}
+            <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  Playlist · Rê chuột để rút đĩa
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                  <Sparkles className="h-3.5 w-3.5 text-[#1ED760]" />
+                  Bài nghe nhiều trên Spotify
                 </span>
-                <span className="font-mono text-[11px] text-[#2be6c8]">
-                  {PLAYLIST.length} bài hát
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEmbed({ type: "playlist" })}
+                  className={`font-mono text-[11px] transition-colors cursor-pointer ${
+                    selectedEmbed.type === "playlist"
+                      ? "text-[#1ED760] font-bold"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Full Playlist (133)
+                </button>
               </div>
 
-              <div
-                onMouseEnter={() => setStackHovered(true)}
-                onMouseLeave={() => setStackHovered(false)}
-                className="relative space-y-2 transition-all duration-500"
-              >
-                {PLAYLIST.map((track, idx) => {
-                  const active = idx === currentIdx;
-                  const lean = (idx % 2 === 0 ? -1 : 1) * (1.2 + idx * 0.35);
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {SPOTIFY_TOP_TRACKS.map((track, idx) => {
+                  const isActive =
+                    selectedEmbed.type === "track" &&
+                    selectedEmbed.id === track.id;
                   return (
-                    <motion.button
-                      key={track.videoId}
+                    <button
+                      key={track.id}
                       type="button"
-                      onClick={() => selectTrack(idx, true)}
-                      animate={{
-                        rotate: stackHovered ? 0 : lean * 0.65,
-                        marginTop: idx === 0 ? 0 : stackHovered ? 10 : -4,
-                      }}
-                      whileHover={{ x: 18, scale: 1.02 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 320,
-                        damping: 26,
-                      }}
-                      className={`relative w-full flex items-center gap-3 rounded-2xl border p-3 pl-5 text-left overflow-hidden cursor-pointer shadow-xl ${
-                        active
-                          ? "border-[#2be6c8]/60 bg-[#12182d] z-20"
-                          : "border-white/10 bg-[#0d1122]/95 hover:border-[#7c6cff]/60"
+                      onClick={() =>
+                        setSelectedEmbed({
+                          type: "track",
+                          id: track.id,
+                          title: track.title,
+                        })
+                      }
+                      className={`group relative flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all duration-300 cursor-pointer overflow-hidden ${
+                        isActive
+                          ? "border-[#1ED760]/70 bg-[#1ED760]/12 shadow-[0_0_24px_-6px_rgba(30,215,96,0.45)]"
+                          : "border-white/8 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.06] hover:-translate-y-0.5"
                       }`}
-                      style={{ zIndex: active ? 25 : PLAYLIST.length - idx }}
                     >
-                      {/* Colored Book Spine */}
                       <span
-                        className="absolute left-0 top-2 bottom-2 w-1.5 rounded-r-full"
-                        style={{ background: track.spine }}
-                      />
-                      <span className="font-mono text-[11px] text-slate-500 w-5">
-                        0{idx + 1}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-all ${
+                          isActive
+                            ? "bg-[#1ED760] text-[#041208]"
+                            : "bg-white/[0.06] text-slate-300 group-hover:bg-[#1ED760] group-hover:text-[#041208]"
+                        }`}
+                      >
+                        <Play className="h-3.5 w-3.5 fill-current ml-0.5 hidden group-hover:block" />
+                        <span className="group-hover:hidden">
+                          0{idx + 1}
+                        </span>
                       </span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`https://img.youtube.com/vi/${track.videoId}/mqdefault.jpg`}
-                        alt={track.title}
-                        loading="lazy"
-                        className="h-10 w-10 rounded-lg object-cover shrink-0"
-                      />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-white truncate">
+                        <p className="text-xs font-bold text-white truncate">
                           {track.title}
                         </p>
-                        <p className="text-xs text-slate-400 truncate">
+                        <p className="text-[11px] text-slate-400 truncate">
                           {track.artist}
                         </p>
                       </div>
                       <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-full shrink-0 ${
-                          active
-                            ? "bg-gradient-to-r from-[#7c6cff] to-[#2be6c8] text-[#05070e]"
-                            : "bg-white/[0.06] text-slate-300"
-                        }`}
+                        className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold border border-white/10"
+                        style={{
+                          color: track.accent,
+                          backgroundColor: `${track.accent}18`,
+                        }}
                       >
-                        {active && isPlaying ? (
-                          <Pause className="h-3.5 w-3.5 fill-current" />
-                        ) : (
-                          <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
-                        )}
+                        {track.tag}
                       </span>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
             </div>
+
+            {/* Recently Played Spotify Artists Marquee */}
+            <div className="pt-3 border-t border-white/8 overflow-hidden">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 mb-2.5">
+                Nghệ sĩ hay nghe gần đây trên Spotify
+              </p>
+              <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+                <div className="animate-marquee flex items-center gap-2.5">
+                  {[0, 1].map((dup) => (
+                    <div key={dup} className="flex items-center gap-2.5 pr-2.5">
+                      {SPOTIFY_RECENT_ARTISTS.map((artist) => (
+                        <span
+                          key={`${dup}-${artist}`}
+                          className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300 whitespace-nowrap"
+                        >
+                          {artist}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </motion.div>
 
-          {/* Right: 4 Hobbies Bento Cards */}
+          {/* RIGHT: REDESIGNED MODERN INTERACTIVE HOBBIES BENTO */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className="lg:col-span-5 flex flex-col justify-between gap-4"
           >
-            {HOBBIES.map((hobby, idx) => {
-              const Icon = HOBBY_ICONS[hobby.icon];
-              return (
-                <motion.div
-                  key={hobby.label}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: idx * 0.08 }}
-                  whileHover={{ y: -6, scale: 1.02 }}
-                  className="rounded-[24px] border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl transition-colors hover:border-white/25"
-                >
-                  <div
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl mb-4"
-                    style={{ backgroundColor: hobby.bg, color: hobby.color }}
+            <div className="rounded-[24px] border border-white/10 bg-white/[0.03] px-5 py-4 backdrop-blur-xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#2be6c8]">
+                Ngoài giờ code
+              </p>
+              <h3 className="mt-1 font-display text-xl sm:text-2xl font-extrabold text-white">
+                Sở Thích &amp; Năng Lượng
+              </h3>
+              <p className="mt-1 text-xs text-slate-400">
+                Những điều giữ lửa sáng tạo và cân bằng nhịp sống hằng ngày.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5 flex-1">
+              {HOBBIES.map((hobby, idx) => {
+                const Icon = HOBBY_ICONS[hobby.icon];
+                return (
+                  <motion.div
+                    key={hobby.label}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.45, delay: idx * 0.08 }}
+                    whileHover={{ y: -4, scale: 1.015 }}
+                    className={`group relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1020]/90 p-5 backdrop-blur-xl transition-all duration-300 ${hobby.borderHover}`}
                   >
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="font-display text-base font-bold text-white">
-                    {hobby.label}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                    {hobby.desc}
-                  </p>
-                </motion.div>
-              );
-            })}
+                    {/* Hover ambient corner spotlight */}
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${hobby.gradient} opacity-45 group-hover:opacity-100 transition-opacity duration-500`}
+                    />
+
+                    <div className="relative z-10 flex items-start gap-4">
+                      <div
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                        style={{
+                          backgroundColor: `${hobby.color}1e`,
+                          color: hobby.color,
+                          boxShadow: `0 10px 26px -8px ${hobby.color}66`,
+                        }}
+                      >
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="font-display text-base font-bold text-white">
+                            {hobby.label}
+                          </h4>
+                          <span
+                            className="rounded-full px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider"
+                            style={{
+                              color: hobby.color,
+                              backgroundColor: `${hobby.color}18`,
+                            }}
+                          >
+                            {hobby.tag}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300/85">
+                          {hobby.desc}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
           </motion.div>
         </div>
       </div>

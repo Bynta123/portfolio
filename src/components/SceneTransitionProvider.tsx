@@ -30,14 +30,14 @@ export function useSceneTransition() {
   return useContext(SceneTransitionContext);
 }
 
-const SECTION_LABELS: Record<string, string> = {
-  home: "WELCOME",
-  about: "ABOUT ME",
-  journey: "JOURNEY & FOLDERS",
-  portfolio: "PORTFOLIO",
-  gallery: "PHOTO STORY",
-  music: "VINYL LOUNGE",
-  contact: "CONTACT & GUESTBOOK",
+const SECTION_META: Record<string, { code: string; title: string }> = {
+  home: { code: "SCENE 00", title: "PORTFOLIO" },
+  about: { code: "SCENE 01", title: "ABOUT ME" },
+  journey: { code: "SCENE 02", title: "JOURNEY" },
+  portfolio: { code: "SCENE 03", title: "PORTFOLIO" },
+  gallery: { code: "SCENE 04", title: "GALLERY" },
+  music: { code: "SCENE 05", title: "SPOTIFY & VIBES" },
+  contact: { code: "SCENE 06", title: "CONTACT" },
 };
 
 const TRACKED_SECTIONS = [
@@ -50,7 +50,15 @@ const TRACKED_SECTIONS = [
   "contact",
 ];
 
-const CURTAIN_STRIPS = [0, 1, 2, 3, 4];
+// 6 symmetric center-out staggered cosmic shutter blades
+const SHUTTER_BLADES = [
+  { idx: 0, delay: 0.09 },
+  { idx: 1, delay: 0.045 },
+  { idx: 2, delay: 0 },
+  { idx: 3, delay: 0 },
+  { idx: 4, delay: 0.045 },
+  { idx: 5, delay: 0.09 },
+];
 
 export function SceneTransitionProvider({
   children,
@@ -61,19 +69,19 @@ export function SceneTransitionProvider({
   const [activeSection, setActiveSection] = useState("home");
   const [isLightZone, setIsLightZone] = useState(false);
 
-  // Multi-strip cinematic wipe state
   const [transitionState, setTransitionState] = useState<{
     active: boolean;
     phase: "cover" | "reveal";
+    code: string;
     label: string;
   }>({
     active: false,
     phase: "cover",
+    code: "",
     label: "",
   });
   const animatingRef = useRef(false);
 
-  // Global toast state
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -83,7 +91,6 @@ export function SceneTransitionProvider({
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
 
-  // Initialize Lenis buttery smooth scroll
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -112,7 +119,6 @@ export function SceneTransitionProvider({
     };
   }, []);
 
-  // Track active section and dark/light navbar contrast zone
   useEffect(() => {
     let ticking = false;
 
@@ -173,13 +179,21 @@ export function SceneTransitionProvider({
       if (animatingRef.current) return;
       animatingRef.current = true;
 
-      const label =
-        customLabel || SECTION_LABELS[sectionId] || sectionId.toUpperCase();
+      const meta = SECTION_META[sectionId] ?? {
+        code: "SCENE",
+        title: sectionId.toUpperCase(),
+      };
+      const label = customLabel || meta.title;
 
-      setTransitionState({ active: true, phase: "cover", label });
+      setTransitionState({
+        active: true,
+        phase: "cover",
+        code: meta.code,
+        label,
+      });
       lenisRef.current?.stop();
 
-      // Jump cleanly behind the opaque curtain at peak coverage
+      // Switch viewport cleanly behind opaque cosmic shutter
       window.setTimeout(() => {
         const offset = sectionId === "home" ? 0 : -88;
         const top = Math.max(
@@ -189,17 +203,29 @@ export function SceneTransitionProvider({
         window.scrollTo({ top, behavior: "auto" });
         setActiveSection(sectionId);
 
-        setTransitionState({ active: true, phase: "reveal", label });
+        setTransitionState({
+          active: true,
+          phase: "reveal",
+          code: meta.code,
+          label,
+        });
 
         window.setTimeout(() => {
-          setTransitionState({ active: false, phase: "cover", label: "" });
+          setTransitionState({
+            active: false,
+            phase: "cover",
+            code: "",
+            label: "",
+          });
           lenisRef.current?.start();
           animatingRef.current = false;
-        }, 560);
-      }, 460);
+        }, 620);
+      }, 540);
     },
     []
   );
+
+  const letters = transitionState.label.split("");
 
   return (
     <SceneTransitionContext.Provider
@@ -207,68 +233,136 @@ export function SceneTransitionProvider({
     >
       {children}
 
-      {/* Multi-strip Cinematic Scene Transition Overlay */}
+      {/* Upgraded Cinematic Header Scene Transition: 6-Blade Cosmic Shutter + Prismatic Flare + Split-Letter Reveal */}
       <AnimatePresence>
         {transitionState.active && (
           <div
             className="fixed inset-0 z-[120] pointer-events-none flex overflow-hidden"
             aria-hidden="true"
           >
-            {CURTAIN_STRIPS.map((idx) => (
-              <motion.div
-                key={idx}
-                className="relative flex-1 h-full border-r border-white/[0.04] last:border-r-0"
-                style={{
-                  background:
-                    idx % 2 === 0
-                      ? "linear-gradient(180deg, #070914 0%, #0d1126 55%, #05070e 100%)"
-                      : "linear-gradient(180deg, #090b18 0%, #121734 55%, #060811 100%)",
-                }}
-                initial={{ y: "100%" }}
-                animate={{
-                  y: transitionState.phase === "cover" ? "0%" : "-100%",
-                }}
-                transition={{
-                  duration: 0.44,
-                  delay: idx * 0.032,
-                  ease: [0.76, 0, 0.24, 1],
-                }}
-              >
-                {/* Leading neon horizon line */}
-                <div
-                  className="absolute inset-x-0 top-0 h-[3px]"
+            {SHUTTER_BLADES.map(({ idx, delay }) => {
+              const fromBottom = idx % 2 === 0;
+              return (
+                <motion.div
+                  key={idx}
+                  className="relative flex-1 h-full border-r border-white/[0.04] last:border-r-0 overflow-hidden"
                   style={{
                     background:
-                      "linear-gradient(90deg, #7c6cff 0%, #2be6c8 55%, #ff5d8f 100%)",
-                    boxShadow: "0 0 24px rgba(43, 230, 200, 0.7)",
+                      idx % 2 === 0
+                        ? "linear-gradient(180deg, #04060f 0%, #0d1230 50%, #04060f 100%)"
+                        : "linear-gradient(180deg, #060918 0%, #14193c 50%, #050712 100%)",
                   }}
-                />
-              </motion.div>
-            ))}
+                  initial={{ y: fromBottom ? "105%" : "-105%" }}
+                  animate={{
+                    y:
+                      transitionState.phase === "cover"
+                        ? "0%"
+                        : fromBottom
+                          ? "-105%"
+                          : "105%",
+                  }}
+                  transition={{
+                    duration: 0.46,
+                    delay,
+                    ease: [0.77, 0, 0.175, 1],
+                  }}
+                >
+                  {/* Leading Neon Horizon Beam */}
+                  <div
+                    className={`absolute inset-x-0 h-[3px] ${
+                      fromBottom ? "top-0" : "bottom-0"
+                    }`}
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #7c6cff 0%, #2be6c8 50%, #ff5d8f 100%)",
+                      boxShadow:
+                        "0 0 26px 4px rgba(43, 230, 200, 0.72), 0 0 52px 8px rgba(124, 108, 255, 0.55)",
+                    }}
+                  />
+                </motion.div>
+              );
+            })}
 
-            {/* Kinetic Chapter Label Flash */}
+            {/* Prismatic Central Aurora Ring + Horizontal Light Beam */}
             <motion.div
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2"
-              initial={{ opacity: 0, scale: 0.92, y: 12 }}
-              animate={
-                transitionState.phase === "cover"
-                  ? { opacity: 1, scale: 1, y: 0 }
-                  : { opacity: 0, scale: 1.06, y: -14 }
-              }
-              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0 flex items-center justify-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: transitionState.phase === "cover" ? 1 : 0 }}
+              transition={{ duration: 0.25 }}
             >
-              <span className="font-mono text-[11px] tracking-[0.35em] text-[#2be6c8] uppercase">
-                ĐỖ TIẾN ĐẠT // SCENE
-              </span>
-              <span className="font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_0_30px_rgba(124,108,255,0.55)]">
-                {transitionState.label}
-              </span>
+              <motion.div
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={
+                  transitionState.phase === "cover"
+                    ? { scale: 1.15, opacity: 0.9 }
+                    : { scale: 1.6, opacity: 0 }
+                }
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                className="h-[340px] w-[340px] rounded-full blur-[70px]"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(124,108,255,0.45), rgba(43,230,200,0.28) 50%, transparent 72%)",
+                }}
+              />
+              <motion.div
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={
+                  transitionState.phase === "cover"
+                    ? { scaleX: 1, opacity: 0.95 }
+                    : { scaleX: 1.3, opacity: 0 }
+                }
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute h-[1.5px] w-[62vw] max-w-[680px]"
+                style={{
+                  background:
+                    "linear-gradient(90deg, transparent, #7c6cff 25%, #ffffff 50%, #2be6c8 75%, transparent)",
+                  boxShadow: "0 0 20px rgba(43,230,200,0.8)",
+                }}
+              />
             </motion.div>
+
+            {/* Split-Letter Kinetic 3D Title Overlay */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+              <motion.span
+                initial={{ opacity: 0, y: 12, letterSpacing: "0.5em" }}
+                animate={
+                  transitionState.phase === "cover"
+                    ? { opacity: 1, y: 0, letterSpacing: "0.34em" }
+                    : { opacity: 0, y: -12, letterSpacing: "0.55em" }
+                }
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="mb-3 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1 font-mono text-[10.5px] font-bold uppercase text-[#5eead4] backdrop-blur-md"
+              >
+                {transitionState.code} · ĐỖ TIẾN ĐẠT
+              </motion.span>
+
+              <div className="flex flex-wrap justify-center overflow-hidden py-1">
+                {letters.map((char, idx) => (
+                  <motion.span
+                    key={`${transitionState.label}-${idx}`}
+                    initial={{ y: 48, opacity: 0, rotateX: 55 }}
+                    animate={
+                      transitionState.phase === "cover"
+                        ? { y: 0, opacity: 1, rotateX: 0 }
+                        : { y: -44, opacity: 0, rotateX: -45 }
+                    }
+                    transition={{
+                      duration: 0.34,
+                      delay: 0.08 + idx * 0.022,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="inline-block font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_0_28px_rgba(124,108,255,0.65)]"
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </motion.span>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Floating Global Toast */}
+      {/* Global Floating Toast */}
       <AnimatePresence>
         {toast && (
           <motion.div

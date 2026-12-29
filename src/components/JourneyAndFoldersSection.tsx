@@ -12,7 +12,7 @@ import {
 import { useSceneTransition } from "./SceneTransitionProvider";
 
 interface JourneyAndFoldersSectionProps {
-  onSelectPortfolioTab: (tab: "projects" | "skills" | "analytics") => void;
+  onSelectPortfolioTab: (tab: "projects" | "skills") => void;
 }
 
 export function JourneyAndFoldersSection({
@@ -23,7 +23,7 @@ export function JourneyAndFoldersSection({
   const openFolder = (
     targetSection: string,
     sceneLabel: string,
-    tab?: "projects" | "skills" | "analytics"
+    tab?: "projects" | "skills"
   ) => {
     if (tab) onSelectPortfolioTab(tab);
     navigateToSection(targetSection, sceneLabel);
@@ -35,7 +35,7 @@ export function JourneyAndFoldersSection({
       className="relative topo-dark pt-8 pb-28 sm:pb-36 px-4 sm:px-6 overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
-        {/* Split Education & Experience Timelines (Video Frames 00:13–00:19) */}
+        {/* Split Education & Experience Timelines */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
           {/* Left: Education */}
           <div>
@@ -73,7 +73,6 @@ export function JourneyAndFoldersSection({
                   }}
                   className="group relative pl-6"
                 >
-                  {/* Numbered Milestone Node */}
                   <span
                     className="absolute -left-[20px] top-4 flex h-8 w-8 items-center justify-center rounded-full border text-xs font-mono font-bold text-white shadow-lg transition-transform duration-300 group-hover:scale-115"
                     style={{
@@ -187,54 +186,54 @@ export function JourneyAndFoldersSection({
           </div>
         </div>
 
-        {/* THREE 3D INTERACTIVE FROSTED-GLASS FOLDERS (Signature Video Frames 00:20–00:24!) */}
+        {/* COMPACT 3D INTERACTIVE FROSTED-GLASS FOLDERS (100% Hidden Inside Until Hover!) */}
         <div className="mt-24 sm:mt-28">
-          <div className="text-center mb-12">
+          <div className="text-center mb-10">
             <span className="font-mono text-xs uppercase tracking-[0.26em] text-slate-400">
               Rê chuột vào từng thư mục để mở xem nhanh
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-            {/* Folder 1: 6 Projects */}
+          <div className="mx-auto max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-10 sm:gap-7">
+            {/* Folder 1: 6 GitHub Projects */}
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.55 }}
               onClick={() => openFolder("portfolio", "PROJECTS", "projects")}
-              className="group relative mx-auto w-full max-w-[320px] pt-14 text-left cursor-pointer perspective-1000"
+              className="group relative mx-auto w-full max-w-[240px] pt-12 text-left cursor-pointer perspective-1000"
             >
-              {/* Folder Back Shell + Tab */}
-              <div className="relative h-[185px] w-full rounded-[24px] bg-gradient-to-b from-[#1a223b] to-[#0f1426] border border-white/12 shadow-[0_28px_65px_-20px_rgba(0,0,0,0.85)]">
-                {/* Folder Top-Left Ear Tab */}
-                <div className="absolute -top-4 left-0 h-8 w-28 rounded-t-2xl bg-[#1a223b] border-t border-x border-white/12" />
+              {/* Back Pocket (z-0) */}
+              <div className="relative z-0 h-[156px] w-full rounded-[22px] bg-gradient-to-b from-[#1a223b] to-[#0d1222] border border-white/12 shadow-[0_24px_55px_-18px_rgba(0,0,0,0.85)]">
+                {/* Folder Ear Tab */}
+                <div className="absolute -top-3.5 left-0 h-7 w-24 rounded-t-2xl bg-[#1a223b] border-t border-x border-white/12" />
 
-                {/* Fanned Project Preview Cards Popping Out on Hover! */}
-                <div className="pointer-events-none absolute inset-x-4 top-2 h-32">
+                {/* Preview Cards (z-10) — Completely Hidden Inside Folder at Rest, Pop Out on Hover! */}
+                <div className="pointer-events-none absolute inset-x-3 top-3 z-10 h-24">
                   {PROJECTS.slice(0, 3).map((proj, idx) => {
                     const fanStyles = [
-                      "group-hover:-translate-y-16 group-hover:-translate-x-8 group-hover:-rotate-12",
-                      "group-hover:-translate-y-22 group-hover:scale-105 group-hover:rotate-1 z-20",
-                      "group-hover:-translate-y-15 group-hover:translate-x-8 group-hover:rotate-12",
+                      "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-12 group-hover:-translate-x-5 group-hover:-rotate-12 group-hover:scale-95",
+                      "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-17 group-hover:scale-100 group-hover:rotate-1",
+                      "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-11 group-hover:translate-x-5 group-hover:rotate-12 group-hover:scale-95",
                     ];
                     return (
                       <div
                         key={proj.id}
-                        className={`absolute inset-x-3 top-2 h-24 rounded-2xl border border-white/20 p-3 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${fanStyles[idx]}`}
+                        className={`absolute inset-x-1 top-0 h-20 rounded-xl border border-white/25 p-2.5 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${fanStyles[idx]}`}
                         style={{
                           background: `linear-gradient(135deg, ${proj.accentFrom}, ${proj.accentTo})`,
-                          transform: `translateY(${idx * 4}px) rotate(${(idx - 1) * 3}deg)`,
+                          zIndex: idx === 1 ? 15 : 10 + idx,
                         }}
                       >
-                        <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">
+                        <p className="font-mono text-[8.5px] font-bold uppercase tracking-wider text-black/70">
                           {proj.category} · {proj.year}
                         </p>
-                        <p className="mt-1 font-display text-xs font-extrabold text-slate-950 line-clamp-1">
+                        <p className="mt-0.5 font-display text-[11px] font-extrabold text-slate-950 line-clamp-1">
                           {proj.name}
                         </p>
-                        <p className="mt-1 text-[10px] text-slate-900/80 line-clamp-2">
+                        <p className="mt-0.5 text-[9.5px] text-slate-900/80 line-clamp-1">
                           {proj.tagline}
                         </p>
                       </div>
@@ -242,59 +241,57 @@ export function JourneyAndFoldersSection({
                   })}
                 </div>
 
-                {/* Frosted Glass Front Flap (Tilts Open in 3D on Hover!) */}
-                <div className="absolute inset-x-0 bottom-0 h-[132px] origin-bottom rounded-[22px] border border-white/20 bg-gradient-to-b from-white/[0.13] to-[#0a0f20]/90 backdrop-blur-xl p-5 flex flex-col justify-end transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-24deg)_translateY(4px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                {/* Frosted Glass Front Flap (z-20 — ALWAYS in front of tucked cards!) */}
+                <div className="absolute inset-x-0 bottom-0 z-20 h-[116px] origin-bottom rounded-[20px] border border-white/20 bg-gradient-to-b from-[#1e2642]/92 via-[#10162c]/96 to-[#090d1b]/98 backdrop-blur-xl p-4 flex flex-col justify-end transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-26deg)_translateY(5px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
                   <div className="flex items-end justify-between">
                     <div>
-                      <div className="font-display text-3xl font-extrabold text-white leading-none">
+                      <div className="font-display text-2xl font-extrabold text-white leading-none">
                         {PROJECTS.length}
                       </div>
                       <div className="mt-1 text-xs font-semibold text-slate-300">
                         Dự án GitHub
                       </div>
                     </div>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-300 group-hover:bg-[#2be6c8] group-hover:text-slate-950 transition-colors">
-                      <MoreHorizontal className="h-4 w-4" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-slate-300 group-hover:bg-[#2be6c8] group-hover:text-slate-950 transition-colors">
+                      <MoreHorizontal className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>
               </div>
             </motion.button>
 
-            {/* Folder 2: 4 Personal Portrait Photos */}
+            {/* Folder 2: 4 Personal Portraits */}
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
+              transition={{ duration: 0.55, delay: 0.1 }}
               onClick={() => openFolder("gallery", "PHOTO STORY")}
-              className="group relative mx-auto w-full max-w-[320px] pt-14 text-left cursor-pointer perspective-1000"
+              className="group relative mx-auto w-full max-w-[240px] pt-12 text-left cursor-pointer perspective-1000"
             >
-              <div className="relative h-[185px] w-full rounded-[24px] bg-gradient-to-b from-[#241b38] to-[#110e22] border border-white/12 shadow-[0_28px_65px_-20px_rgba(0,0,0,0.85)]">
-                <div className="absolute -top-4 left-0 h-8 w-28 rounded-t-2xl bg-[#241b38] border-t border-x border-white/12" />
+              <div className="relative z-0 h-[156px] w-full rounded-[22px] bg-gradient-to-b from-[#251c3c] to-[#100c20] border border-white/12 shadow-[0_24px_55px_-18px_rgba(0,0,0,0.85)]">
+                <div className="absolute -top-3.5 left-0 h-7 w-24 rounded-t-2xl bg-[#251c3c] border-t border-x border-white/12" />
 
-                {/* Fanned Portrait Photo Cards Popping Out on Hover! */}
-                <div className="pointer-events-none absolute inset-x-4 top-2 h-32">
+                {/* Hidden Photo Cards — Pop Out & Fan on Hover Only! */}
+                <div className="pointer-events-none absolute inset-x-3 top-3 z-10 h-24">
                   {PORTRAITS.slice(0, 3).map((photo, idx) => {
                     const fanStyles = [
-                      "group-hover:-translate-y-17 group-hover:-translate-x-9 group-hover:-rotate-14",
-                      "group-hover:-translate-y-24 group-hover:scale-108 group-hover:rotate-2 z-20",
-                      "group-hover:-translate-y-16 group-hover:translate-x-9 group-hover:rotate-14",
+                      "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-13 group-hover:-translate-x-7 group-hover:-rotate-14 group-hover:scale-100",
+                      "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-19 group-hover:scale-105 group-hover:rotate-1",
+                      "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-12 group-hover:translate-x-7 group-hover:rotate-14 group-hover:scale-100",
                     ];
                     return (
                       <div
                         key={photo.id}
-                        className={`absolute left-1/2 -translate-x-1/2 top-0 h-28 w-22 overflow-hidden rounded-xl border-2 border-white/80 bg-white shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${fanStyles[idx]}`}
-                        style={{
-                          transform: `translateX(${(idx - 1) * 14}px) rotate(${(idx - 1) * 6}deg)`,
-                        }}
+                        className={`absolute left-1/2 -translate-x-1/2 top-0 h-24 w-18 overflow-hidden rounded-xl border-2 border-white/90 bg-white shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${fanStyles[idx]}`}
+                        style={{ zIndex: idx === 1 ? 15 : 10 + idx }}
                       >
                         <Image
                           src={photo.src}
-                          alt={photo.title}
+                          alt={photo.alt}
                           fill
-                          sizes="100px"
+                          sizes="80px"
                           className="object-cover object-top"
                         />
                       </div>
@@ -302,90 +299,88 @@ export function JourneyAndFoldersSection({
                   })}
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 h-[132px] origin-bottom rounded-[22px] border border-white/20 bg-gradient-to-b from-white/[0.13] to-[#120d22]/90 backdrop-blur-xl p-5 flex flex-col justify-end transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-24deg)_translateY(4px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                <div className="absolute inset-x-0 bottom-0 z-20 h-[116px] origin-bottom rounded-[20px] border border-white/20 bg-gradient-to-b from-[#2b2046]/92 via-[#17112b]/96 to-[#0c0818]/98 backdrop-blur-xl p-4 flex flex-col justify-end transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-26deg)_translateY(5px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
                   <div className="flex items-end justify-between">
                     <div>
-                      <div className="font-display text-3xl font-extrabold text-white leading-none">
+                      <div className="font-display text-2xl font-extrabold text-white leading-none">
                         {PORTRAITS.length}
                       </div>
                       <div className="mt-1 text-xs font-semibold text-slate-300">
-                        Ảnh giới thiệu cá nhân
+                        Ảnh giới thiệu
                       </div>
                     </div>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-300 group-hover:bg-[#ff5d8f] group-hover:text-white transition-colors">
-                      <MoreHorizontal className="h-4 w-4" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-slate-300 group-hover:bg-[#ff5d8f] group-hover:text-white transition-colors">
+                      <MoreHorizontal className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>
               </div>
             </motion.button>
 
-            {/* Folder 3: Tech Stack & Live Telemetry */}
+            {/* Folder 3: Tech Stack */}
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 28 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.2 }}
               onClick={() => openFolder("portfolio", "TECH STACK", "skills")}
-              className="group relative mx-auto w-full max-w-[320px] pt-14 text-left cursor-pointer perspective-1000"
+              className="group relative mx-auto w-full max-w-[240px] pt-12 text-left cursor-pointer perspective-1000"
             >
-              <div className="relative h-[185px] w-full rounded-[24px] bg-gradient-to-b from-[#132933] to-[#0a161f] border border-white/12 shadow-[0_28px_65px_-20px_rgba(0,0,0,0.85)]">
-                <div className="absolute -top-4 left-0 h-8 w-28 rounded-t-2xl bg-[#132933] border-t border-x border-white/12" />
+              <div className="relative z-0 h-[156px] w-full rounded-[22px] bg-gradient-to-b from-[#132a35] to-[#09151e] border border-white/12 shadow-[0_24px_55px_-18px_rgba(0,0,0,0.85)]">
+                <div className="absolute -top-3.5 left-0 h-7 w-24 rounded-t-2xl bg-[#132a35] border-t border-x border-white/12" />
 
-                <div className="pointer-events-none absolute inset-x-4 top-2 h-32">
+                <div className="pointer-events-none absolute inset-x-3 top-3 z-10 h-24">
                   {[
                     {
                       title: "Next.js + React 19",
                       sub: "App Router · Motion",
                       bg: "from-[#0ea5e9] to-[#6366f1]",
-                      fan: "group-hover:-translate-y-16 group-hover:-translate-x-8 group-hover:-rotate-12",
+                      fan: "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-12 group-hover:-translate-x-5 group-hover:-rotate-12 group-hover:scale-95",
                     },
                     {
                       title: "Supabase Realtime",
-                      sub: "Presence · 7-Day Stats",
+                      sub: "Presence · Postgres",
                       bg: "from-[#10b981] to-[#2be6c8]",
-                      fan: "group-hover:-translate-y-22 group-hover:scale-105 z-20",
+                      fan: "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-17 group-hover:scale-100",
                     },
                     {
                       title: "AI Vibe Code",
-                      sub: "Fast & Clean Shipping",
+                      sub: "Fast & Clean Build",
                       bg: "from-[#a855f7] to-[#ff5d8f]",
-                      fan: "group-hover:-translate-y-15 group-hover:translate-x-8 group-hover:rotate-12",
+                      fan: "opacity-0 translate-y-12 scale-75 rotate-0 group-hover:opacity-100 group-hover:-translate-y-11 group-hover:translate-x-5 group-hover:rotate-12 group-hover:scale-95",
                     },
                   ].map((card, idx) => (
                     <div
                       key={card.title}
-                      className={`absolute inset-x-3 top-2 h-24 rounded-2xl border border-white/25 bg-gradient-to-br ${card.bg} p-3 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${card.fan}`}
-                      style={{
-                        transform: `translateY(${idx * 4}px) rotate(${(idx - 1) * 3}deg)`,
-                      }}
+                      className={`absolute inset-x-1 top-0 h-20 rounded-xl border border-white/25 bg-gradient-to-br ${card.bg} p-2.5 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${card.fan}`}
+                      style={{ zIndex: idx === 1 ? 15 : 10 + idx }}
                     >
-                      <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">
+                      <p className="font-mono text-[8.5px] font-bold uppercase tracking-wider text-black/70">
                         STACK 0{idx + 1}
                       </p>
-                      <p className="mt-1 font-display text-xs font-extrabold text-slate-950">
+                      <p className="mt-0.5 font-display text-[11px] font-extrabold text-slate-950">
                         {card.title}
                       </p>
-                      <p className="mt-0.5 text-[10px] font-medium text-slate-900/80">
+                      <p className="text-[9.5px] font-medium text-slate-900/80">
                         {card.sub}
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 h-[132px] origin-bottom rounded-[22px] border border-white/20 bg-gradient-to-b from-white/[0.13] to-[#08151d]/90 backdrop-blur-xl p-5 flex flex-col justify-end transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-24deg)_translateY(4px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                <div className="absolute inset-x-0 bottom-0 z-20 h-[116px] origin-bottom rounded-[20px] border border-white/20 bg-gradient-to-b from-[#163442]/92 via-[#0d1f29]/96 to-[#071118]/98 backdrop-blur-xl p-4 flex flex-col justify-end transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:[transform:rotateX(-26deg)_translateY(5px)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
                   <div className="flex items-end justify-between">
                     <div>
-                      <div className="font-display text-3xl font-extrabold text-white leading-none">
+                      <div className="font-display text-2xl font-extrabold text-white leading-none">
                         17+
                       </div>
                       <div className="mt-1 text-xs font-semibold text-slate-300">
-                        Công nghệ &amp; Công cụ
+                        Công nghệ &amp; Stack
                       </div>
                     </div>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-300 group-hover:bg-[#7c6cff] group-hover:text-white transition-colors">
-                      <MoreHorizontal className="h-4 w-4" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-slate-300 group-hover:bg-[#7c6cff] group-hover:text-white transition-colors">
+                      <MoreHorizontal className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>

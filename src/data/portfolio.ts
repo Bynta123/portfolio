@@ -19,10 +19,7 @@ export interface ProjectItem {
 export interface PortraitPhoto {
   id: string;
   src: string;
-  title: string;
-  caption: string;
-  tag: string;
-  location: string;
+  alt: string;
   rotate: number;
   offsetY: number;
 }
@@ -47,6 +44,15 @@ export interface SkillGroup {
   }[];
 }
 
+export interface SpotifyTrackItem {
+  id: string;
+  title: string;
+  artist: string;
+  tag: string;
+  accent: string;
+  spotifyUrl: string;
+}
+
 export interface TrackItem {
   title: string;
   artist: string;
@@ -69,6 +75,10 @@ export const PROFILE = {
   githubUrl: "https://github.com/Bynta123",
   spotifyUrl:
     "https://open.spotify.com/user/31lrdp3h5dqn5bf5vdlad76u55wm?si=268dce55e4624bf8",
+  spotifyPlaylistId: "5radKgHkaBjIMDgqSYwnoD",
+  spotifyPlaylistName: "chill chill",
+  spotifyPlaylistUrl:
+    "https://open.spotify.com/playlist/5radKgHkaBjIMDgqSYwnoD",
   tiktokUrl: "https://www.tiktok.com/@_hellomnnhen_?_r=1&_t=ZS-98w5eUXU5XZ",
   manualBannerUrl:
     "https://i.pinimg.com/originals/ae/52/d9/ae52d968e7d8117170d2eeff6245ca5c.gif",
@@ -85,40 +95,28 @@ export const PORTRAITS: PortraitPhoto[] = [
   {
     id: "chair",
     src: "/images/portrait-chair.webp",
-    title: "Monochrome Studio",
-    caption: "Tĩnh lặng giữa dòng code · Studio Mood",
-    tag: "01 / STUDIO",
-    location: "Bến Tre",
+    alt: "Đỗ Tiến Đạt — Ảnh chân dung 01",
     rotate: -6,
     offsetY: 10,
   },
   {
     id: "spotlight",
     src: "/images/portrait-spotlight.webp",
-    title: "Crimson Spotlight",
-    caption: "Ánh sáng & góc nhìn sáng tạo · Alter Ego",
-    tag: "02 / SPOTLIGHT",
-    location: "Creative Lab",
+    alt: "Đỗ Tiến Đạt — Ảnh chân dung 02",
     rotate: 4,
     offsetY: -18,
   },
   {
     id: "bouquet",
     src: "/images/portrait-bouquet.webp",
-    title: "Milestone Era",
-    caption: "Kỷ niệm tuổi 21 · Chặng đường năm cuối",
-    tag: "03 / MILESTONE",
-    location: "NTTU · TP.HCM",
+    alt: "Đỗ Tiến Đạt — Ảnh chân dung 03",
     rotate: -3.5,
     offsetY: 16,
   },
   {
     id: "river",
     src: "/images/portrait-river.webp",
-    title: "Miền Tây Sông Nước",
-    caption: "Nắng xanh & chất riêng Bến Tre",
-    tag: "04 / OUTDOOR",
-    location: "Bến Tre, VN",
+    alt: "Đỗ Tiến Đạt — Ảnh chân dung 04",
     rotate: 5.5,
     offsetY: -10,
   },
@@ -209,8 +207,7 @@ export const PROJECTS: ProjectItem[] = [
     tags: ["TypeScript", "Next.js", "Supabase", "Realtime KDS", "Monorepo"],
     githubUrl: "https://github.com/Bynta123/DoAnTotNghiep",
     liveUrl: "https://do-an-tot-nghiep-pearl.vercel.app",
-    ogImage:
-      "https://opengraph.githubassets.com/1/Bynta123/DoAnTotNghiep",
+    ogImage: "https://opengraph.githubassets.com/1/Bynta123/DoAnTotNghiep",
     accentFrom: "#2be6c8",
     accentTo: "#7c6cff",
     year: "2026",
@@ -231,8 +228,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["React", "Node.js", "Express", "MongoDB", "MERN"],
     githubUrl: "https://github.com/Bynta123/BachHoaBinBin",
-    ogImage:
-      "https://opengraph.githubassets.com/1/Bynta123/BachHoaBinBin",
+    ogImage: "https://opengraph.githubassets.com/1/Bynta123/BachHoaBinBin",
     accentFrom: "#f59e0b",
     accentTo: "#ff5d8f",
     year: "2026",
@@ -254,8 +250,7 @@ export const PROJECTS: ProjectItem[] = [
     tags: ["React", "TypeScript", "Axios", "Router", "Docker"],
     githubUrl: "https://github.com/Bynta123/thuc-tap-tuan-7",
     liveUrl: "https://thuc-tap-tuan-7.vercel.app/products",
-    ogImage:
-      "https://opengraph.githubassets.com/1/Bynta123/thuc-tap-tuan-7",
+    ogImage: "https://opengraph.githubassets.com/1/Bynta123/thuc-tap-tuan-7",
     accentFrom: "#38bdf8",
     accentTo: "#6366f1",
     year: "2026",
@@ -297,8 +292,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ["Laravel", "PHP", "Blade", "MVC", "SQL"],
     githubUrl: "https://github.com/Bynta123/Hoter_manager",
-    ogImage:
-      "https://opengraph.githubassets.com/1/Bynta123/Hoter_manager",
+    ogImage: "https://opengraph.githubassets.com/1/Bynta123/Hoter_manager",
     accentFrom: "#fb7185",
     accentTo: "#f97316",
     year: "2026",
@@ -362,6 +356,94 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
 ];
 
+// Real tracks pulled directly from Tiến Đạt's public Spotify playlist "chill chill" (133 tracks)
+export const SPOTIFY_TOP_TRACKS: SpotifyTrackItem[] = [
+  {
+    id: "0XQCWMgEXKW3RrSTkRRchX",
+    title: "Truyện Tranh",
+    artist: "B Ray",
+    tag: "On Repeat",
+    accent: "#1ED760",
+    spotifyUrl: "https://open.spotify.com/track/0XQCWMgEXKW3RrSTkRRchX",
+  },
+  {
+    id: "7bFFUPBiF15n8m8RziqS4o",
+    title: "dự báo thời tiết hôm nay mưa",
+    artist: "GREY D",
+    tag: "Chill Vibe",
+    accent: "#38bdf8",
+    spotifyUrl: "https://open.spotify.com/track/7bFFUPBiF15n8m8RziqS4o",
+  },
+  {
+    id: "6J7yTkpFy3pz6y4zEewJ5I",
+    title: "3 Lần Phải Khóc",
+    artist: "B Ray",
+    tag: "Favorite",
+    accent: "#a78bfa",
+    spotifyUrl: "https://open.spotify.com/track/6J7yTkpFy3pz6y4zEewJ5I",
+  },
+  {
+    id: "6ELX356o21U28T73ZxruUj",
+    title: "Tìm Em (feat. Bảo Anh)",
+    artist: "Hngle, Bảo Anh",
+    tag: "Late Night",
+    accent: "#fb7185",
+    spotifyUrl: "https://open.spotify.com/track/6ELX356o21U28T73ZxruUj",
+  },
+  {
+    id: "3CyGK8BeJ5iCunpzvHyINs",
+    title: "Anh Luôn Như Vậy",
+    artist: "B Ray",
+    tag: "Top Pick",
+    accent: "#2be6c8",
+    spotifyUrl: "https://open.spotify.com/track/3CyGK8BeJ5iCunpzvHyINs",
+  },
+  {
+    id: "3XRvVlOBvClOq1KpI50uKC",
+    title: "giữ lấy làm gì",
+    artist: "MONSTAR",
+    tag: "Acoustic",
+    accent: "#f59e0b",
+    spotifyUrl: "https://open.spotify.com/track/3XRvVlOBvClOq1KpI50uKC",
+  },
+  {
+    id: "3KR1JFRwYzha78aE9SpX3a",
+    title: "Im Doing Fine",
+    artist: "Marino, Promoting Sounds",
+    tag: "Coding Flow",
+    accent: "#60a5fa",
+    spotifyUrl: "https://open.spotify.com/track/3KR1JFRwYzha78aE9SpX3a",
+  },
+  {
+    id: "3GB4HXnN9unbC4SqxSF3dW",
+    title: "' NHỨC TIỀM THỨC |",
+    artist: "Hà An Huy",
+    tag: "Mood",
+    accent: "#c084fc",
+    spotifyUrl: "https://open.spotify.com/track/3GB4HXnN9unbC4SqxSF3dW",
+  },
+];
+
+export const SPOTIFY_RECENT_ARTISTS = [
+  "B Ray",
+  "GREY D",
+  "Thịnh Suy",
+  "Obito",
+  "Đạt G",
+  "Marino",
+  "MONO",
+  "buitruonglinh",
+  "RPT MCK",
+  "Hngle",
+  "MONSTAR",
+  "Hà An Huy",
+  "The Weeknd",
+  "Vũ.",
+  "T.R.I",
+  "Dangrangto",
+  "Hà Anh Tuấn",
+];
+
 export const PLAYLIST: TrackItem[] = [
   {
     title: "Ta Có Nên",
@@ -392,30 +474,38 @@ export const PLAYLIST: TrackItem[] = [
 export const HOBBIES = [
   {
     label: "Chơi bóng chuyền",
-    desc: "Bật nhảy & phối hợp đồng đội",
-    color: "#f0b232",
-    bg: "rgba(240, 178, 50, 0.14)",
+    desc: "Đập bóng, bật nhảy & phối hợp ăn ý cùng đồng đội mỗi chiều.",
+    tag: "THỂ THAO",
+    color: "#f59e0b",
+    gradient: "from-amber-500/20 via-orange-500/10 to-transparent",
+    borderHover: "hover:border-amber-400/50",
     icon: "volleyball" as const,
   },
   {
     label: "Coi phim",
-    desc: "Mê góc quay & chuyển cảnh điện ảnh",
+    desc: "Mê góc quay điện ảnh, màu phim sâu & những cú chuyển cảnh mượt.",
+    tag: "ĐIỆN ẢNH",
     color: "#ff5d8f",
-    bg: "rgba(255, 93, 143, 0.14)",
+    gradient: "from-rose-500/20 via-pink-500/10 to-transparent",
+    borderHover: "hover:border-rose-400/50",
     icon: "film" as const,
   },
   {
     label: "Đọc sách",
-    desc: "Góc nhìn mới & tư duy hệ thống",
+    desc: "Nạp thêm góc nhìn mới, tư duy sản phẩm & sự tĩnh lặng giữa ngày.",
+    tag: "TƯ DUY",
     color: "#2be6c8",
-    bg: "rgba(43, 230, 200, 0.14)",
+    gradient: "from-teal-400/20 via-cyan-500/10 to-transparent",
+    borderHover: "hover:border-teal-400/50",
     icon: "book" as const,
   },
   {
     label: "Nghe nhạc",
-    desc: "Cảm hứng cho mọi phiên code đêm",
-    color: "#7c6cff",
-    bg: "rgba(124, 108, 255, 0.14)",
+    desc: "Luôn đồng hành trong mọi phiên code đêm với playlist chill chill.",
+    tag: "SPOTIFY",
+    color: "#1ED760",
+    gradient: "from-emerald-500/20 via-green-500/10 to-transparent",
+    borderHover: "hover:border-emerald-400/50",
     icon: "music" as const,
   },
 ];

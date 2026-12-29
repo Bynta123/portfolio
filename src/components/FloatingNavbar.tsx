@@ -8,8 +8,8 @@ const NAV_ITEMS = [
   { id: "home", label: "Home", sceneLabel: "WELCOME" },
   { id: "about", label: "About", sceneLabel: "ABOUT ME" },
   { id: "portfolio", label: "Portfolio", sceneLabel: "PORTFOLIO" },
-  { id: "gallery", label: "Ảnh", sceneLabel: "PHOTO STORY" },
-  { id: "music", label: "Nhạc", sceneLabel: "VINYL LOUNGE" },
+  { id: "gallery", label: "Ảnh", sceneLabel: "GALLERY" },
+  { id: "music", label: "Nhạc", sceneLabel: "SPOTIFY & VIBES" },
   { id: "contact", label: "Contact", sceneLabel: "CONTACT" },
 ];
 

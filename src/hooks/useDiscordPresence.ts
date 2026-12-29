@@ -18,6 +18,16 @@ export interface DiscordActivity {
   startedAt?: number;
 }
 
+export interface LiveSpotifyTrack {
+  trackId: string;
+  song: string;
+  artist: string;
+  album: string;
+  albumArtUrl: string;
+  start: number;
+  end: number;
+}
+
 export interface DiscordPresenceState {
   displayName: string;
   username: string;
@@ -29,6 +39,7 @@ export interface DiscordPresenceState {
   clan: { tag: string; imageUrl?: string } | null;
   badges: DiscordBadge[];
   activity: DiscordActivity | null;
+  spotify: LiveSpotifyTrack | null;
 }
 
 const DEFAULT_STATE: DiscordPresenceState = {
@@ -42,6 +53,7 @@ const DEFAULT_STATE: DiscordPresenceState = {
   clan: null,
   badges: [],
   activity: null,
+  spotify: null,
 };
 
 interface LanyardActivity {
@@ -56,8 +68,19 @@ interface LanyardActivity {
   timestamps?: { start?: number };
 }
 
+interface LanyardSpotify {
+  track_id?: string;
+  song?: string;
+  artist?: string;
+  album?: string;
+  album_art_url?: string;
+  timestamps?: { start?: number; end?: number };
+}
+
 interface LanyardData {
   discord_status?: "online" | "idle" | "dnd" | "offline";
+  listening_to_spotify?: boolean;
+  spotify?: LanyardSpotify | null;
   discord_user?: {
     id: string;
     username?: string;
@@ -68,7 +91,10 @@ interface LanyardData {
   activities?: LanyardActivity[];
 }
 
-function parseLanyard(data: LanyardData, prev: DiscordPresenceState): DiscordPresenceState {
+function parseLanyard(
+  data: LanyardData,
+  prev: DiscordPresenceState
+): DiscordPresenceState {
   const u = data.discord_user;
   let avatarUrl = prev.avatarUrl;
   let bannerUrl = prev.bannerUrl;
@@ -95,7 +121,9 @@ function parseLanyard(data: LanyardData, prev: DiscordPresenceState): DiscordPre
     customStatus = {
       text: customAct.state,
       emojiUrl: customAct.emoji?.id
-        ? `https://cdn.discordapp.com/emojis/${customAct.emoji.id}.${customAct.emoji.animated ? "gif" : "png"}`
+        ? `https://cdn.discordapp.com/emojis/${customAct.emoji.id}.${
+            customAct.emoji.animated ? "gif" : "png"
+          }`
         : undefined,
       emojiText: !customAct.emoji?.id ? customAct.emoji?.name : undefined,
     };
@@ -136,6 +164,19 @@ function parseLanyard(data: LanyardData, prev: DiscordPresenceState): DiscordPre
     };
   }
 
+  let spotify: LiveSpotifyTrack | null = null;
+  if (data.listening_to_spotify && data.spotify?.song && data.spotify?.track_id) {
+    spotify = {
+      trackId: data.spotify.track_id,
+      song: data.spotify.song,
+      artist: data.spotify.artist ?? "",
+      album: data.spotify.album ?? "",
+      albumArtUrl: data.spotify.album_art_url ?? "",
+      start: data.spotify.timestamps?.start ?? Date.now(),
+      end: data.spotify.timestamps?.end ?? Date.now() + 180_000,
+    };
+  }
+
   return {
     ...prev,
     username,
@@ -144,6 +185,7 @@ function parseLanyard(data: LanyardData, prev: DiscordPresenceState): DiscordPre
     status: data.discord_status ?? "offline",
     customStatus,
     activity,
+    spotify,
   };
 }
 

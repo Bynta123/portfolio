@@ -3,31 +3,25 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowUpRight,
   Check,
+  ChevronDown,
   Code2,
   Copy,
   Flame,
-  Github,
   Heart,
   Mail,
   MessageSquareHeart,
   Music,
-  Radio,
   Send,
   Sparkles,
-  Users,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
-import type { PortfolioAnalyticsState } from "@/hooks/usePortfolioAnalytics";
 import type {
   GuestbookEntry,
   GuestbookMood,
 } from "@/app/api/guestbook/route";
 import { useSceneTransition } from "./SceneTransitionProvider";
-
-interface ContactGuestbookSectionProps {
-  analytics: PortfolioAnalyticsState;
-}
 
 const MOODS: {
   id: GuestbookMood;
@@ -63,9 +57,83 @@ function formatDateVi(iso: string): string {
   }
 }
 
-export function ContactGuestbookSection({
-  analytics,
-}: ContactGuestbookSectionProps) {
+/* Official Brand SVG Icons */
+function GitHubBrandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="#ffffff" className="h-5 w-5">
+      <path d="M12 .5C5.73.5.98 5.24.98 11.52c0 5.02 3.26 9.28 7.77 10.79.57.1.78-.25.78-.55v-2.1c-3.16.69-3.83-1.36-3.83-1.36-.52-1.31-1.26-1.66-1.26-1.66-1.03-.71.08-.7.08-.7 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.74.4-1.23.72-1.51-2.53-.29-5.18-1.26-5.18-5.63 0-1.24.45-2.26 1.17-3.05-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.16a10.9 10.9 0 0 1 5.72 0c2.18-1.47 3.14-1.16 3.14-1.16.62 1.57.23 2.73.11 3.02.73.79 1.17 1.81 1.17 3.05 0 4.38-2.66 5.34-5.2 5.62.41.35.77 1.04.77 2.1v3.11c0 .3.21.66.79.55 4.5-1.51 7.76-5.77 7.76-10.79C23.02 5.24 18.27.5 12 .5Z" />
+    </svg>
+  );
+}
+
+function SpotifyBrandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="#1ED760" className="h-5 w-5">
+      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0Zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.36-2.11-10.54-1.16a.75.75 0 1 1-.33-1.46c4.58-1.04 8.5-.6 11.65 1.32.36.22.47.68.25 1.05Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6.44.27.58.85.31 1.29Zm.13-3.4C15.98 8.4 9.9 8.2 6.34 9.3a1.12 1.12 0 1 1-.66-2.15c4.1-1.25 10.9-1 15.15 1.55a1.13 1.13 0 0 1-1.71 1.47Z" />
+    </svg>
+  );
+}
+
+function TikTokBrandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5">
+      <path
+        fill="#25F4EE"
+        d="M16.6 2.5c.45 2.15 1.95 3.85 4.1 4.15v3.1c-1.5 0-2.9-.5-4.1-1.3v6.55c0 3.45-2.75 6-6.1 6-3.4 0-6-2.75-6-6s2.7-6 6-6c.35 0 .65.05.95.1v3.2c-.3-.1-.6-.15-.95-.15-1.6 0-2.9 1.3-2.9 2.85 0 1.6 1.3 2.9 2.9 2.9 1.65 0 3-1.3 3-2.9V2.5h3.1Z"
+      />
+      <path
+        fill="#FE2C55"
+        opacity="0.82"
+        d="M17.3 3.2c.45 2.15 1.95 3.85 4.1 4.15v3.1c-1.5 0-2.9-.5-4.1-1.3v6.55c0 3.45-2.75 6-6.1 6-1.4 0-2.7-.45-3.75-1.25.65.2 1.3.3 1.95.3 1.65 0 3-1.3 3-2.9V3.2h4.9Z"
+      />
+      <path
+        fill="#ffffff"
+        d="M16.6 2.5c.2.95.65 1.85 1.3 2.55-.85-.7-1.45-1.55-1.7-2.55h.4Zm-2.7 12.5c0 1.6-1.3 2.9-3 2.9-.75 0-1.45-.3-1.95-.75.5.3 1.1.45 1.75.45 1.6 0 2.9-1.3 2.9-2.9V3.2h.3V15Z"
+      />
+    </svg>
+  );
+}
+
+function DiscordBrandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="#ffffff" className="h-5 w-5">
+      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z" />
+    </svg>
+  );
+}
+
+function GmailBrandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5">
+      <path
+        fill="#4285F4"
+        d="M2.5 6.8v11.7c0 .83.67 1.5 1.5 1.5h2.5v-8.4L2.5 6.8Z"
+      />
+      <path
+        fill="#34A853"
+        d="M17.5 20H20c.83 0 1.5-.67 1.5-1.5V6.8l-4 4.8V20Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M17.5 11.6V6.2l4-2.2v2.8l-4 4.8Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M6.5 11.6 12 15.7l5.5-4.1V6.2L12 10.3 6.5 6.2v5.4Z"
+      />
+      <path
+        fill="#C5221F"
+        d="M2.5 4c0-.83.95-1.3 1.62-.8L6.5 5v1.2L2.5 6.8V4Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M21.5 4c0-.83-.95-1.3-1.62-.8L17.5 5v1.2l4 .6V4Z"
+      />
+    </svg>
+  );
+}
+
+export function ContactGuestbookSection() {
   const { showToast } = useSceneTransition();
 
   const [entries, setEntries] = useState<GuestbookEntry[]>([]);
@@ -149,6 +217,49 @@ export function ContactGuestbookSection({
     PROFILE.email
   )}`;
 
+  const socialPlatforms = [
+    {
+      name: "GitHub",
+      sub: `${PROFILE.handle} · 7 repositories`,
+      href: PROFILE.githubUrl,
+      iconBg: "bg-[#161b22] border-white/15",
+      glowColor: "rgba(167, 139, 250, 0.25)",
+      borderHover: "hover:border-[#a78bfa]/70",
+      shadowHover: "hover:shadow-[0_14px_34px_-12px_rgba(124,108,255,0.55)]",
+      icon: <GitHubBrandIcon />,
+    },
+    {
+      name: "Spotify",
+      sub: `T.Đạt · Playlist "${PROFILE.spotifyPlaylistName}"`,
+      href: PROFILE.spotifyUrl,
+      iconBg: "bg-[#091f12] border-[#1ED760]/30",
+      glowColor: "rgba(30, 215, 96, 0.24)",
+      borderHover: "hover:border-[#1ED760]/70",
+      shadowHover: "hover:shadow-[0_14px_34px_-12px_rgba(30,215,96,0.5)]",
+      icon: <SpotifyBrandIcon />,
+    },
+    {
+      name: "TikTok",
+      sub: "@_hellomnnhen_",
+      href: PROFILE.tiktokUrl,
+      iconBg: "bg-[#0c0d12] border-white/15",
+      glowColor: "rgba(254, 44, 85, 0.24)",
+      borderHover: "hover:border-[#FE2C55]/70",
+      shadowHover: "hover:shadow-[0_14px_34px_-12px_rgba(254,44,85,0.48)]",
+      icon: <TikTokBrandIcon />,
+    },
+    {
+      name: "Gmail",
+      sub: PROFILE.email,
+      href: gmailUrl,
+      iconBg: "bg-white/95 border-white/25",
+      glowColor: "rgba(234, 67, 53, 0.22)",
+      borderHover: "hover:border-[#EA4335]/70",
+      shadowHover: "hover:shadow-[0_14px_34px_-12px_rgba(234,67,53,0.45)]",
+      icon: <GmailBrandIcon />,
+    },
+  ];
+
   return (
     <section
       id="contact"
@@ -175,9 +286,8 @@ export function ContactGuestbookSection({
           </p>
         </motion.div>
 
-        {/* 2-Column Layout Inspired by Video Frames 00:37–00:41 */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT: Direct Email, Live Telemetry Summary & Find Me Socials */}
+          {/* LEFT: Direct Email & Authentic Brand Social Cards with Rich Hover Glow */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -224,118 +334,84 @@ export function ContactGuestbookSection({
               </a>
             </div>
 
-            {/* Find Me Social Stack */}
+            {/* Authentic Platform Brand Cards with Animated Glow + Tilt Hover */}
             <div className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
               <h3 className="font-display text-lg font-bold text-white mb-4">
                 Tìm mình trên các nền tảng
               </h3>
-              <div className="space-y-2.5">
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-all hover:border-[#7c6cff]/70 hover:bg-white/[0.07]"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#161b22] text-white border border-white/10">
-                      <Github className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-white">GitHub</p>
-                      <p className="font-mono text-[11px] text-slate-400">
-                        {PROFILE.handle} · 7 repositories
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs text-slate-400">↗</span>
-                </a>
+              <div className="space-y-3">
+                {socialPlatforms.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`group relative flex items-center justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0b0f1e]/85 px-4 py-3.5 transition-all duration-300 hover:-translate-y-1 ${item.borderHover} ${item.shadowHover}`}
+                  >
+                    {/* Animated brand radial wash on hover */}
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      style={{
+                        background: `radial-gradient(280px circle at 15% 50%, ${item.glowColor}, transparent 72%)`,
+                      }}
+                    />
 
-                <a
-                  href={PROFILE.spotifyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-all hover:border-emerald-400/70 hover:bg-white/[0.07]"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1ED760] text-[#051209] font-bold text-sm">
-                      ♫
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-white">Spotify</p>
-                      <p className="font-mono text-[11px] text-slate-400">
-                        Playlist &amp; gu nhạc cá nhân
-                      </p>
+                    <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-md transition-all duration-300 group-hover:scale-112 group-hover:-rotate-6 ${item.iconBg}`}
+                      >
+                        {item.icon}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-white group-hover:translate-x-0.5 transition-transform">
+                          {item.name}
+                        </p>
+                        <p className="font-mono text-[11px] text-slate-400 truncate">
+                          {item.sub}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="text-xs text-slate-400">↗</span>
-                </a>
 
-                <a
-                  href={PROFILE.tiktokUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-all hover:border-[#ff5d8f]/70 hover:bg-white/[0.07]"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-black text-white border border-white/15 font-bold text-xs">
-                      TT
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-white">TikTok</p>
-                      <p className="font-mono text-[11px] text-slate-400">
-                        @_hellomnnhen_
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs text-slate-400">↗</span>
-                </a>
+                    <ArrowUpRight className="relative z-10 h-4 w-4 text-slate-400 transition-all duration-300 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 shrink-0" />
+                  </a>
+                ))}
 
+                {/* Discord Click-to-Copy Brand Card */}
                 <button
                   type="button"
                   onClick={handleCopyDiscord}
-                  className="w-full flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition-all hover:border-[#5865F2]/70 hover:bg-white/[0.07] cursor-pointer"
+                  className="group relative w-full flex items-center justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#0b0f1e]/85 px-4 py-3.5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#5865F2]/80 hover:shadow-[0_14px_34px_-12px_rgba(88,101,242,0.55)] cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5865F2] text-white font-bold text-xs">
-                      DC
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background:
+                        "radial-gradient(280px circle at 15% 50%, rgba(88, 101, 242, 0.28), transparent 72%)",
+                    }}
+                  />
+                  <div className="relative z-10 flex items-center gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5865F2] border border-white/15 shadow-md transition-all duration-300 group-hover:scale-112 group-hover:rotate-6">
+                      <DiscordBrandIcon />
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-white">Discord ID</p>
+                      <p className="text-sm font-bold text-white group-hover:translate-x-0.5 transition-transform">
+                        Discord
+                      </p>
                       <p className="font-mono text-[11px] text-slate-400">
-                        {PROFILE.discordId}
+                        ID: {PROFILE.discordId}
                       </p>
                     </div>
                   </div>
-                  <Copy className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="relative z-10 inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] text-slate-300 group-hover:bg-[#5865F2] group-hover:text-white transition-colors">
+                    <Copy className="h-3 w-3" />
+                    Chép
+                  </span>
                 </button>
-              </div>
-            </div>
-
-            {/* Compact Live Telemetry Pill Card */}
-            <div className="rounded-2xl border border-white/10 bg-gradient-to-r from-emerald-500/10 via-[#7c6cff]/10 to-[#2be6c8]/10 px-5 py-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5">
-                <Radio className="h-4 w-4 text-emerald-400 animate-pulse" />
-                <div>
-                  <p className="font-display text-lg font-extrabold text-white tabular-nums leading-none">
-                    {analytics.liveViewers} đang xem
-                  </p>
-                  <p className="text-[11px] text-slate-400">Trực tuyến ngay lúc này</p>
-                </div>
-              </div>
-              <div className="h-8 w-px bg-white/10" />
-              <div className="flex items-center gap-2.5">
-                <Users className="h-4 w-4 text-[#2be6c8]" />
-                <div>
-                  <p className="font-display text-lg font-extrabold text-white tabular-nums leading-none">
-                    {analytics.visitors7d.toLocaleString("vi-VN")} khách
-                  </p>
-                  <p className="text-[11px] text-slate-400">Trong 7 ngày qua</p>
-                </div>
               </div>
             </div>
           </motion.div>
 
-          {/* RIGHT: Interactive Guestbook Wall (Supabase Postgres) */}
+          {/* RIGHT: Interactive Guestbook Wall (2 Latest Visible + Inner Scrollbox for Older) */}
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -393,7 +469,6 @@ export function ContactGuestbookSection({
                 />
               </div>
 
-              {/* Mood Picker */}
               <div>
                 <span className="block text-xs font-semibold text-slate-300 mb-2">
                   Chọn cảm xúc
@@ -434,7 +509,7 @@ export function ContactGuestbookSection({
               </button>
             </form>
 
-            {/* Live Comments Feed */}
+            {/* Compact Guestbook Feed: Shows 2 Latest Messages + Inner Scroll for Older Messages */}
             <div className="rounded-[26px] border border-white/12 bg-white/[0.035] p-6 backdrop-blur-xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display text-lg font-bold text-white">
@@ -443,9 +518,17 @@ export function ContactGuestbookSection({
                     ({totalEntries})
                   </span>
                 </h3>
+                {entries.length > 2 && (
+                  <span className="font-mono text-[10.5px] text-slate-400">
+                    2 mới nhất · Cuộn xem thêm
+                  </span>
+                )}
               </div>
 
-              <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+              <div
+                data-lenis-prevent
+                className="guestbook-scroll space-y-3 max-h-[214px] overflow-y-auto pr-1.5"
+              >
                 {loadingEntries ? (
                   <p className="text-xs text-slate-500 py-4 text-center">
                     Đang tải sổ lưu bút...
@@ -456,13 +539,17 @@ export function ContactGuestbookSection({
                   </p>
                 ) : (
                   <AnimatePresence initial={false}>
-                    {entries.map((item) => (
+                    {entries.map((item, idx) => (
                       <motion.div
                         key={item.id}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className="rounded-2xl border border-white/8 bg-black/30 p-4"
+                        className={`rounded-2xl border p-3.5 transition-colors ${
+                          idx < 2
+                            ? "border-white/12 bg-black/35"
+                            : "border-white/8 bg-black/25"
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -472,12 +559,17 @@ export function ContactGuestbookSection({
                             <span className="text-sm font-bold text-white truncate">
                               {item.author_name}
                             </span>
+                            {idx === 0 && (
+                              <span className="rounded-full bg-[#2be6c8]/15 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-[#2be6c8]">
+                                Mới nhất
+                              </span>
+                            )}
                           </div>
                           <span className="font-mono text-[10.5px] text-slate-500 shrink-0">
                             {formatDateVi(item.created_at)}
                           </span>
                         </div>
-                        <p className="mt-2 pl-10 text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
+                        <p className="mt-1.5 pl-10 text-xs sm:text-[13px] text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
                           {item.message}
                         </p>
                       </motion.div>
@@ -485,6 +577,16 @@ export function ContactGuestbookSection({
                   </AnimatePresence>
                 )}
               </div>
+
+              {entries.length > 2 && (
+                <div className="mt-3 pt-2.5 border-t border-white/8 flex items-center justify-center gap-1.5 font-mono text-[10.5px] text-slate-400">
+                  <ChevronDown className="h-3.5 w-3.5 text-[#2be6c8] animate-bounce" />
+                  <span>
+                    Cuộn xuống trong khung để xem {entries.length - 2} lời nhắn
+                    cũ hơn
+                  </span>
+                </div>
+              )}
             </div>
           </motion.div>
         </div>

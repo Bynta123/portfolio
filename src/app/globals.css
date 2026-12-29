@@ -3,11 +3,13 @@
 @theme inline {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
   --font-display: "Sora", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-editorial: "Playfair Display", Georgia, serif;
+  --font-syne: "Syne", "Sora", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --bg-obsidian: #05070e;
+  --bg-obsidian: #04060e;
   --bg-surface: #0b0f1c;
   --accent-violet: #7c6cff;
   --accent-cyan: #2be6c8;
@@ -16,7 +18,7 @@
 }
 
 html {
-  background-color: #05070e;
+  background-color: #04060e;
   scroll-behavior: auto;
 }
 
@@ -30,31 +32,88 @@ body {
   width: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #05070e;
+  background: #04060e;
 }
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #7c6cff, #2be6c8);
   border-radius: 999px;
 }
 
-/* Dark topographic contour lines (matching & elevating video aesthetic) */
+/* Thin inner scrollbar for guestbook */
+.guestbook-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.guestbook-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 999px;
+}
+.guestbook-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(124, 108, 255, 0.7), rgba(43, 230, 200, 0.7));
+  border-radius: 999px;
+}
+
+/* Milky Way slow cosmic drift */
+@keyframes milkyDrift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) rotate(-24deg) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) rotate(-23deg) scale(1.04);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-2%, -1%, 0) rotate(-24deg) scale(1);
+    opacity: 0.78;
+  }
+}
+
+.milky-way-band {
+  animation: milkyDrift 26s ease-in-out infinite;
+}
+
+/* Luminous metallic shimmer for Portfolio headline */
+@keyframes portfolioShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-milky-shimmer {
+  background: linear-gradient(
+    115deg,
+    #ffffff 0%,
+    #dbeafe 22%,
+    #c4b5fd 42%,
+    #5eead4 62%,
+    #fbcfe8 80%,
+    #ffffff 100%
+  );
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: portfolioShimmer 8s ease-in-out infinite;
+}
+
+/* Dark topographic contour lines */
 .topo-dark {
   background-color: #05070e;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%238c9eff' stroke-opacity='0.075' stroke-width='1.15'%3E%3Cpath d='M-40 120 C 90 40, 210 210, 360 110 S 560 40, 690 140'/%3E%3Cpath d='M-40 165 C 100 85, 220 250, 370 155 S 565 85, 690 185'/%3E%3Cpath d='M-40 215 C 115 135, 235 295, 385 200 S 570 135, 690 235'/%3E%3Cpath d='M-40 310 C 80 250, 200 410, 340 320 S 520 240, 690 350'/%3E%3Cpath d='M-40 365 C 95 305, 215 455, 355 370 S 540 295, 690 405'/%3E%3Cpath d='M-40 470 C 120 410, 240 560, 390 475 S 560 415, 690 515'/%3E%3Cpath d='M-40 535 C 110 475, 250 615, 410 535 S 575 480, 690 575'/%3E%3Cellipse cx='140' cy='180' rx='85' ry='48' transform='rotate(-16 140 180)'/%3E%3Cellipse cx='140' cy='180' rx='52' ry='28' transform='rotate(-16 140 180)'/%3E%3Cellipse cx='500' cy='460' rx='105' ry='58' transform='rotate(14 500 460)'/%3E%3Cellipse cx='500' cy='460' rx='66' ry='35' transform='rotate(14 500 460)'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%238c9eff' stroke-opacity='0.07' stroke-width='1.15'%3E%3Cpath d='M-40 120 C 90 40, 210 210, 360 110 S 560 40, 690 140'/%3E%3Cpath d='M-40 165 C 100 85, 220 250, 370 155 S 565 85, 690 185'/%3E%3Cpath d='M-40 215 C 115 135, 235 295, 385 200 S 570 135, 690 235'/%3E%3Cpath d='M-40 310 C 80 250, 200 410, 340 320 S 520 240, 690 350'/%3E%3Cpath d='M-40 365 C 95 305, 215 455, 355 370 S 540 295, 690 405'/%3E%3Cpath d='M-40 470 C 120 410, 240 560, 390 475 S 560 415, 690 515'/%3E%3Cpath d='M-40 535 C 110 475, 250 615, 410 535 S 575 480, 690 575'/%3E%3Cellipse cx='140' cy='180' rx='85' ry='48' transform='rotate(-16 140 180)'/%3E%3Cellipse cx='140' cy='180' rx='52' ry='28' transform='rotate(-16 140 180)'/%3E%3Cellipse cx='500' cy='460' rx='105' ry='58' transform='rotate(14 500 460)'/%3E%3Cellipse cx='500' cy='460' rx='66' ry='35' transform='rotate(14 500 460)'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 640px 640px;
 }
 
-/* Crisp editorial light topographic contour lines (video dark->light morph) */
+/* Crisp editorial light topographic contour lines */
 .topo-light {
   background-color: #f4f6fb;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'%3E%3Cg fill='none' stroke='%230f172a' stroke-opacity='0.065' stroke-width='1.15'%3E%3Cpath d='M-40 120 C 90 40, 210 210, 360 110 S 560 40, 690 140'/%3E%3Cpath d='M-40 165 C 100 85, 220 250, 370 155 S 565 85, 690 185'/%3E%3Cpath d='M-40 215 C 115 135, 235 295, 385 200 S 570 135, 690 235'/%3E%3Cpath d='M-40 310 C 80 250, 200 410, 340 320 S 520 240, 690 350'/%3E%3Cpath d='M-40 365 C 95 305, 215 455, 355 370 S 540 295, 690 405'/%3E%3Cpath d='M-40 470 C 120 410, 240 560, 390 475 S 560 415, 690 515'/%3E%3Cpath d='M-40 535 C 110 475, 250 615, 410 535 S 575 480, 690 575'/%3E%3Cellipse cx='140' cy='180' rx='85' ry='48' transform='rotate(-16 140 180)'/%3E%3Cellipse cx='140' cy='180' rx='52' ry='28' transform='rotate(-16 140 180)'/%3E%3Cellipse cx='500' cy='460' rx='105' ry='58' transform='rotate(14 500 460)'/%3E%3Cellipse cx='500' cy='460' rx='66' ry='35' transform='rotate(14 500 460)'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 640px 640px;
-}
-
-/* Subtle film grain texture */
-.noise-overlay {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
-  background-size: 18px 18px;
 }
 
 /* Spinning vinyl record animation */
@@ -105,7 +164,6 @@ body {
   animation-play-state: paused;
 }
 
-/* 3D perspective helpers */
 .perspective-1000 {
   perspective: 1100px;
 }
@@ -114,7 +172,6 @@ body {
   transform-style: preserve-3d;
 }
 
-/* Hide scrollbars inside horizontal carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -126,7 +183,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .vinyl-spinning,
   .eq-bar-playing,
-  .animate-marquee {
+  .animate-marquee,
+  .milky-way-band,
+  .text-milky-shimmer {
     animation: none !important;
   }
 }

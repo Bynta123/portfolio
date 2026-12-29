@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070e",
+  themeColor: "#04060e",
   width: "device-width",
   initialScale: 1,
 };
@@ -45,11 +45,11 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700;1,800&family=Sora:wght@600;700;800&family=Syne:wght@700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#05070e] text-[#eef1f8] antialiased selection:bg-[#7c6cff] selection:text-white overflow-x-hidden">
+      <body className="bg-[#04060e] text-[#eef1f8] antialiased selection:bg-[#7c6cff] selection:text-white overflow-x-hidden">
         {children}
       </body>
     </html>
