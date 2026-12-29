@@ -14,6 +14,9 @@ importers:
       '@vercel/functions':
         specifier: 3.11.0
         version: 3.11.0(ws@8.23.4)
+      animejs:
+        specifier: ^5.1.0
+        version: 5.1.0
       framer-motion:
         specifier: 15.0.3
         version: 15.0.3(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
@@ -422,6 +425,17 @@ packages:
   '@vercel/oidc@4.0.7':
     resolution: {integrity: sha512-ZiplzlXLWdKPj36yp23LBwaKWt4hR+kNULULeMVwtrx+iDpxnMk1nFKiHEtUWRjGpnqi/rDGwtnE/Xkfl9xXvQ==}
     engines: {node: '>= 20'}
+
+  animejs@5.1.0:
+    resolution: {integrity: sha512-T/4rpAwK5rkdZ5qtmMThPm5nW1pkFvPRWN2iU3Inqp4LfJSwGdLCx+keG13hAxbiar9I6EdcIBe7lP5DdzrOsg==}
+    peerDependencies:
+      '@types/three': '>=0.150.0'
+      three: '>=0.150.0'
+    peerDependenciesMeta:
+      '@types/three':
+        optional: true
+      three:
+        optional: true
 
   baseline-browser-mapping@2.11.46:
     resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
@@ -1059,6 +1073,8 @@ snapshots:
       '@vercel/cli-config': 0.3.7
       '@vercel/cli-exec': 1.0.1
       jose: 5.10.0
+
+  animejs@5.1.0: {}
 
   baseline-browser-mapping@2.11.46: {}
 

@@ -59,7 +59,13 @@ export function FloatingNavbar({ liveViewers }: { liveViewers: number }) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => navigateToSection(item.id, item.sceneLabel)}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  navigateToSection(item.id, item.sceneLabel, {
+                    x: rect.left + rect.width / 2,
+                    y: rect.top + rect.height / 2,
+                  });
+                }}
                 className={`relative rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
                     ? "text-white"
@@ -144,7 +150,13 @@ export function FloatingNavbar({ liveViewers }: { liveViewers: number }) {
         {/* Compact Real-time Live Viewers Pill */}
         <button
           type="button"
-          onClick={() => navigateToSection("about", "LIVE ANALYTICS")}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            navigateToSection("about", "LIVE ANALYTICS", {
+              x: rect.left + rect.width / 2,
+              y: rect.top + rect.height / 2,
+            });
+          }}
           title="Số người đang xem portfolio trực tuyến"
           className={`hidden md:inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-mono font-semibold backdrop-blur-2xl transition-all duration-500 cursor-pointer hover:scale-105 ${
             isLightZone
