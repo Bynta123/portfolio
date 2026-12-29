@@ -20,16 +20,16 @@ import { PORTRAITS } from "@/data/portfolio";
 export function PolaroidGallerySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
   });
 
-  const leftDrift = useTransform(scrollYProgress, [0, 1], [55, -55]);
-  const rightDrift = useTransform(scrollYProgress, [0, 1], [-45, 50]);
-  const tiltDriftA = useTransform(scrollYProgress, [0, 0.5, 1], [-9, -3.5, 2.5]);
-  const tiltDriftB = useTransform(scrollYProgress, [0, 0.5, 1], [9.5, 3.5, -2.5]);
+  // Gentle scroll parallax kept strictly on the outer wrapper (never conflicts with inner hover transform!)
+  const leftDrift = useTransform(scrollYProgress, [0, 1], [36, -36]);
+  const rightDrift = useTransform(scrollYProgress, [0, 1], [-30, 32]);
 
   const navigateLightbox = (delta: number) => {
     setLightboxIdx((curr) => {
@@ -64,39 +64,63 @@ export function PolaroidGallerySection() {
           </p>
         </motion.div>
 
-        {/* Clean Uncluttered Scattered 3D Polaroid Cards */}
+        {/* Stationary-Hitbox Outer Wrapper + Smooth Inner Polaroid Visual (Zero Hover Jitter!) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 items-center">
           {PORTRAITS.map((photo, idx) => {
             const isEven = idx % 2 === 0;
+            const isHovered = hoveredIdx === idx;
             return (
               <motion.div
                 key={photo.id}
                 style={{
                   y: isEven ? leftDrift : rightDrift,
-                  rotate: isEven ? tiltDriftA : tiltDriftB,
+                  zIndex: isHovered ? 30 : 10 + idx,
                 }}
-                whileHover={{
-                  scale: 1.07,
-                  rotate: 0,
-                  y: -14,
-                  zIndex: 30,
-                  transition: { type: "spring", stiffness: 320, damping: 22 },
-                }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx((curr) => (curr === idx ? null : curr))}
                 onClick={() => setLightboxIdx(idx)}
-                className="group relative mx-auto w-full max-w-[275px] rounded-[22px] bg-white p-2.5 pb-4 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.28)] border border-slate-900/10 cursor-pointer will-change-transform"
+                className="relative mx-auto w-full max-w-[275px] p-2 cursor-pointer"
               >
-                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[15px] bg-slate-100">
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    fill
-                    sizes="(max-width: 640px) 275px, 260px"
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-106"
-                  />
-                  <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/20 transition-colors flex items-center justify-center">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-900 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-all shadow-xl">
-                      <Maximize2 className="h-4 w-4" />
-                    </span>
+                {/* Inner animated visual card — hitbox on outer wrapper never shifts away from cursor */}
+                <div
+                  style={{
+                    transform: isHovered
+                      ? "translate3d(0, -14px, 0) scale(1.06) rotate(0deg)"
+                      : `translate3d(0, 0, 0) scale(1) rotate(${photo.rotate}deg)`,
+                    transition:
+                      "transform 480ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  }}
+                  className={`relative w-full rounded-[22px] bg-white p-2.5 pb-4 border border-slate-900/10 will-change-transform ${
+                    isHovered
+                      ? "shadow-[0_34px_75px_-18px_rgba(15,23,42,0.42)]"
+                      : "shadow-[0_22px_55px_-20px_rgba(15,23,42,0.26)]"
+                  }`}
+                >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[15px] bg-slate-100">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(max-width: 640px) 275px, 260px"
+                      className={`object-cover object-top transition-transform duration-700 ease-out ${
+                        isHovered ? "scale-105" : "scale-100"
+                      }`}
+                    />
+                    <div
+                      className={`absolute inset-0 transition-colors duration-300 flex items-center justify-center ${
+                        isHovered ? "bg-slate-950/20" : "bg-slate-950/0"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-xl transition-all duration-300 ${
+                          isHovered
+                            ? "opacity-100 scale-100"
+                            : "opacity-0 scale-75"
+                        }`}
+                      >
+                        <Maximize2 className="h-4 w-4" />
+                      </span>
+                    </div>
                   </div>
                 </div>
               </motion.div>
