@@ -68,15 +68,16 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
             alt="Bầu trời ngân hà Milky Way lung linh"
             fill
             priority
+            unoptimized
             sizes="100vw"
-            className="object-cover object-center brightness-[0.95] contrast-[1.05]"
+            className="object-cover object-center contrast-[1.06] saturate-[1.12]"
           />
           {/* Atmospheric depth glaze so foreground white swash lettering pops like crystal */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(4,6,14,0.52) 0%, rgba(4,6,14,0.18) 38%, rgba(4,6,14,0.34) 76%, #05070e 100%)",
+                "linear-gradient(180deg, rgba(4,6,14,0.38) 0%, rgba(4,6,14,0.06) 36%, rgba(4,6,14,0.22) 76%, #05070e 100%)",
             }}
           />
 
@@ -149,6 +150,7 @@ export function HeroStage({ analytics, discord }: HeroStageProps) {
                 width={1086}
                 height={255}
                 priority
+                unoptimized
                 className="w-full h-auto object-contain select-none drop-shadow-[0_0_28px_rgba(255,255,255,0.34)] drop-shadow-[0_14px_34px_rgba(0,0,0,0.72)]"
               />
             </div>
