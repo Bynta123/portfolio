@@ -102,14 +102,6 @@ function GitHubBrandIcon() {
   );
 }
 
-function SpotifyBrandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="#1ED760" className="h-5 w-5">
-      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0Zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.36-2.11-10.54-1.16a.75.75 0 1 1-.33-1.46c4.58-1.04 8.5-.6 11.65 1.32.36.22.47.68.25 1.05Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6.44.27.58.85.31 1.29Zm.13-3.4C15.98 8.4 9.9 8.2 6.34 9.3a1.12 1.12 0 1 1-.66-2.15c4.1-1.25 10.9-1 15.15 1.55a1.13 1.13 0 0 1-1.71 1.47Z" />
-    </svg>
-  );
-}
-
 function TikTokBrandIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5">
@@ -268,11 +260,17 @@ export function ContactGuestbookSection() {
       name: "Spotify",
       sub: `T.Đạt · Playlist "${PROFILE.spotifyPlaylistName}"`,
       href: PROFILE.spotifyUrl,
-      iconBg: "bg-[#091f12] border-[#1ED760]/30",
+      iconBg: "bg-[#06180d] border-[#1ED760]/35",
       glowColor: "rgba(30, 215, 96, 0.24)",
       borderHover: "hover:border-[#1ED760]/70",
       shadowHover: "hover:shadow-[0_14px_34px_-12px_rgba(30,215,96,0.5)]",
-      icon: <SpotifyBrandIcon />,
+      icon: (
+        <RichIcon
+          name="spotify-disco"
+          size={30}
+          className="transition-transform duration-500 group-hover:rotate-45"
+        />
+      ),
     },
     {
       name: "TikTok",

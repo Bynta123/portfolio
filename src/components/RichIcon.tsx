@@ -19,7 +19,8 @@ export type RichIconName =
   | "sparkles"
   | "globe"
   | "wand"
-  | "eyes";
+  | "eyes"
+  | "spotify-disco";
 
 interface RichIconProps {
   name: RichIconName;

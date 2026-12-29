@@ -22,14 +22,6 @@ interface MusicVinylSectionProps {
   liveSpotify: LiveSpotifyTrack | null;
 }
 
-function SpotifyLogo({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0Zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.36-2.11-10.54-1.16a.75.75 0 1 1-.33-1.46c4.58-1.04 8.5-.6 11.65 1.32.36.22.47.68.25 1.05Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6.44.27.58.85.31 1.29Zm.13-3.4C15.98 8.4 9.9 8.2 6.34 9.3a1.12 1.12 0 1 1-.66-2.15c4.1-1.25 10.9-1 15.15 1.55a1.13 1.13 0 0 1-1.71 1.47Z" />
-    </svg>
-  );
-}
-
 export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [selectedEmbed, setSelectedEmbed] = useState<
@@ -85,7 +77,7 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
         >
           <div>
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#1ED760]">
-              <SpotifyLogo className="h-3.5 w-3.5" />
+              <RichIcon name="spotify-disco" size={22} />
               04 · Spotify &amp; Sở thích cá nhân
             </span>
             <h2 className="mt-2 font-display text-3xl sm:text-5xl font-extrabold text-white">
@@ -99,7 +91,11 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             rel="noopener noreferrer"
             className="group inline-flex items-center gap-2.5 self-start md:self-auto rounded-full border border-[#1ED760]/35 bg-[#1ED760]/12 px-5 py-2.5 text-xs font-bold text-[#1ED760] backdrop-blur-xl transition-all hover:bg-[#1ED760] hover:text-[#041208] hover:scale-105"
           >
-            <SpotifyLogo className="h-4 w-4" />
+            <RichIcon
+              name="spotify-disco"
+              size={22}
+              className="transition-transform duration-500 group-hover:rotate-180"
+            />
             <span>
               Mở Playlist &quot;{PROFILE.spotifyPlaylistName}&quot; (133 bài)
             </span>
@@ -173,11 +169,11 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1ED760]/15 border border-[#1ED760]/30">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1ED760]/12 border border-[#1ED760]/30 shadow-[0_0_20px_-4px_rgba(30,215,96,0.45)]">
                     <RichIcon
-                      name="disc"
-                      size={28}
-                      className="animate-[spin_9s_linear_infinite]"
+                      name="spotify-disco"
+                      size={36}
+                      className="animate-[spin_14s_linear_infinite]"
                     />
                   </span>
                   <div>
@@ -223,8 +219,8 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
             {/* 8 Real Top Spotify Tracks With Real Album Cover Art */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                  <SpotifyLogo className="h-3.5 w-3.5 text-[#1ED760]" />
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
+                  <RichIcon name="spotify-disco" size={18} />
                   Bài nghe nhiều trên Spotify
                 </span>
                 <button
@@ -385,20 +381,20 @@ export function MusicVinylSection({ liveSpotify }: MusicVinylSectionProps) {
                   />
 
                   <div className="relative z-10 flex items-start gap-4">
-                    {/* Realistic 3D Rendered Icon */}
+                    {/* Custom Illustrated Hobby Art Icon */}
                     <div
-                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.05] p-2 shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] p-1.5 shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6"
                       style={{
-                        boxShadow: `0 12px 28px -10px ${hobby.color}55`,
+                        boxShadow: `0 12px 28px -10px ${hobby.color}60`,
                       }}
                     >
                       <Image
                         src={hobby.iconImage}
                         alt={hobby.label}
-                        width={44}
-                        height={44}
+                        width={54}
+                        height={54}
                         unoptimized
-                        className="h-10 w-10 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
+                        className="h-13 w-13 object-contain drop-shadow-[0_4px_10px_rgba(255,255,255,0.12)]"
                       />
                     </div>
                     <div className="min-w-0 flex-1">

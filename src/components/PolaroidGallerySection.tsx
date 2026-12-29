@@ -56,7 +56,7 @@ export function PolaroidGallerySection() {
       <div className="mx-auto max-w-6xl">
         <BidirectionalReveal direction="up" distance={26} className="text-center mb-16">
           <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-[#5b52ff] font-semibold">
-            <RichIcon name="camera" size={20} />
+            <RichIcon name="camera" size={28} />
             03 · Khoảnh khắc cá nhân
           </span>
           <h2 className="mt-2 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950">
